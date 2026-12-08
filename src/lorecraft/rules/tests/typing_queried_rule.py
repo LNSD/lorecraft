@@ -18,7 +18,7 @@ class WrongQuery(QueriedItemRule[int]):
     )
 
     @classmethod
-    def query(cls) -> ItemQuery[TitleFacts]:  # ty: ignore[invalid-method-override]
+    def query(cls) -> ItemQuery[TitleFacts]:  # ty: ignore[incompatible-method-override]
         """The query, of the wrong type."""
         return title_facts
 
@@ -43,7 +43,7 @@ class WrongSubjectQuery(QueriedItemRule[int]):
     )
 
     @classmethod
-    def query(cls) -> Query[SymlinkPrimitives, int]:  # ty: ignore[invalid-method-override]
+    def query(cls) -> Query[SymlinkPrimitives, int]:  # ty: ignore[incompatible-method-override]
         """A query for the wrong subject kind."""
         return symlink_depth
 
