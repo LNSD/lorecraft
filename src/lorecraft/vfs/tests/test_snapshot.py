@@ -366,7 +366,7 @@ class TestSnapshotRecords:
 
         #: When
         with pytest.raises(AttributeError) as exc_info:
-            snapshot_records.extra = 1  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+            snapshot_records.extra = 1  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         #: Then
         assert exc_info.type is AttributeError, 'the records are an immutable value'

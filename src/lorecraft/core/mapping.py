@@ -7,6 +7,7 @@ built-in `frozendict` and `tuple`, and `thaw` copies it back, for a library that
 """
 
 from collections.abc import Mapping, Sequence
+from types import GenericAlias
 from typing import assert_never, get_args
 
 from pydantic import GetCoreSchemaHandler, JsonValue, SerializerFunctionWrapHandler, ValidatorFunctionWrapHandler
@@ -78,7 +79,8 @@ class JsonObject:
             freeze_dict = freeze
             read_held = _read_held_tree
         else:
-            dict_schema = handler.generate_schema(dict[str, value_type])
+            # The value type is known only at run time, so the alias is built rather than written as a subscript.
+            dict_schema = handler.generate_schema(GenericAlias(dict, (str, value_type)))
             freeze_dict = frozendict
             read_held = _read_held_items
         from_dict = core_schema.no_info_after_validator_function(freeze_dict, dict_schema)
