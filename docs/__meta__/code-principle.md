@@ -48,7 +48,7 @@ Includes guidance on how to recognize violations.
 #### Examples (required)
 
 Bad/Good code pairs (at least one, recommended not more than 5) in Python.
-Examples must be idiomatic for this project: Python 3.12, single-quoted strings, `@dataclass` for internal
+Examples must be idiomatic for this project: Python 3.15, single-quoted strings, `@dataclass` for internal
 records, the stdlib `logging` module, Google-style docstrings, and type annotations on every signature.
 Examples are fabricated; do not invent tooling the project does not use.
 Each example has a brief description providing context, followed by the Bad/Good code pair.
