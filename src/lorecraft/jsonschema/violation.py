@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import NewType
 
-from lorecraft.core.mapping import Frozen, FrozenMapping, Plain
+from lorecraft.core.mapping import Frozen, Plain, freeze
 
 from .schema_keyword import Keyword
 
@@ -105,7 +105,7 @@ class Violation:
 def _freeze(value: Plain) -> Frozen:
     """Copy a plain JSON value into immutable Lorecraft containers."""
     if isinstance(value, Mapping):
-        return FrozenMapping.from_plain(value)
+        return freeze(value)
     if isinstance(value, Sequence) and not isinstance(value, str):
         return tuple(_freeze(item) for item in value)
     return value

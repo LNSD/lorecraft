@@ -1,8 +1,6 @@
 """`LC301`: a document a structure file governs carries no H1 title."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self
 
 from lorecraft.project.item import ItemType
@@ -73,7 +71,7 @@ class MissingTitle(QueriedItemRule[TitleFacts]):
     NAME: ClassVar[RuleName] = RuleName('missing-title')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.STRUCTURE),
             ItemType.SPEC: WhenSpec(SpecPart.STRUCTURE),

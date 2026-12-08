@@ -68,10 +68,11 @@ CHECK_NAMES: Final[tuple[str, ...]] = ('frontmatter', 'structure', 'budget')
 ## 3. A `Final` Name Holds an Immutable Value
 
 `Final` forbids rebinding the name, not mutating the value. A constant collection is a `tuple`, a `frozenset`, or
-a `Mapping` backed by `types.MappingProxyType`, never a `list`, `set`, or `dict`, and the annotation names the
-read-only type so the checker rejects a mutation at the call site as well.
+a `frozendict`, never a `list`, `set`, or `dict`, and the annotation names the immutable type so the checker
+rejects a mutation at the call site as well.
 
-The choice of `frozenset` for a constant collection is owned by [python-frozenset](python-frozenset.md).
+The choice of `frozenset` for a constant collection is owned by [python-frozenset](python-frozenset.md). A mapping
+held by a frozen record or handed out by a registry is a `frozendict` for the same reason a constant one is.
 
 A `Final` list is a shared mutable global with a reassuring annotation: one caller appends, and every other
 caller sees the change for the rest of the process.
@@ -85,7 +86,7 @@ IGNORED_SUFFIXES: Final[list[str]] = ['.swp', '.tmp']
 ```python
 # ✅ Good — neither the name nor the value can change after import
 IGNORED_SUFFIXES: Final[frozenset[str]] = frozenset({'.swp', '.tmp'})
-CORPUS_TITLES: Final[Mapping[str, str]] = MappingProxyType({'code': 'Code Rules', 'feat': 'Features'})
+CORPUS_TITLES: Final[frozendict[str, str]] = frozendict({'code': 'Code Rules', 'feat': 'Features'})
 ```
 
 A module-level collection that is meant to change, such as a registry filled as modules import, is state rather
@@ -99,7 +100,7 @@ Before committing code, verify:
 - [ ] Every new or changed module-level constant, private and computed ones included, is annotated `Final[...]`;
       `__all__`, `logger` and a stateless helper instance are not
 - [ ] No `Final` is bare; the type inside the brackets is spelled out
-- [ ] Every `Final` collection is a `tuple`, `frozenset`, or `MappingProxyType`, annotated with a read-only type,
+- [ ] Every `Final` collection is a `tuple`, `frozenset`, or `frozendict`, annotated with an immutable type,
       and no mutable module-level registry is annotated `Final`
 
 ## References

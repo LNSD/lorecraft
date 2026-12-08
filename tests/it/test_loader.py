@@ -18,7 +18,7 @@ import pytest
 
 from lib.disk import DiskFileSystem
 from lorecraft.agents import AgentName
-from lorecraft.core.mapping import FrozenMapping
+from lorecraft.core.mapping import freeze
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.project.aspect import AspectFilename, AspectNamespace
 from lorecraft.project.corpus import CorpusName, ReservedCorpusDirectory
@@ -856,7 +856,7 @@ class TestLoadWorkspaceEdgeCases:
         #: Given
         origin = BuiltinOrigin('builtin:test-layer')
         reference = SchemaRef(SchemaKind.FRONTMATTER, origin.identity)
-        schema_input = FrontmatterSchemaInput(origin, FrozenMapping.from_plain({'type': 'object'}))
+        schema_input = FrontmatterSchemaInput(origin, freeze({'type': 'object'}))
         layer = BuiltinSpecLayer(
             origin,
             frozenset({ItemType.DOCUMENT}),
@@ -879,7 +879,7 @@ class TestLoadWorkspaceEdgeCases:
 
         #: Then
         assert model.builtin_layers == (), 'an invocation can omit the pre-registered builtin layer'
-        assert model.schema_inputs == FrozenMapping({}), 'omitting the layer omits its inputs too'
+        assert model.schema_inputs == frozendict({}), 'omitting the layer omits its inputs too'
 
 
 def _outside(path: str, target: Path) -> OutsideSymlink:
@@ -1103,7 +1103,7 @@ class TestSchemaInputRegistration:
             )
         ]
         builtin = model.schema_inputs[AGENT_SKILLS_SCHEMA_INPUT.reference]
-        assert structure.document == FrozenMapping.from_plain(json.loads(text))
+        assert structure.document == freeze(json.loads(text))
         assert structure.origin.path == RootRelativePath.parse('docs/__meta__/code.spec.json')
         assert frontmatter.origin == structure.origin, 'the embedded JSON Schema retains its specification layer'
         assert frontmatter.reference.identity == structure.reference.identity, (

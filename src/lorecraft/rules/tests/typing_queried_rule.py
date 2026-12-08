@@ -1,7 +1,5 @@
 """A queried rule whose query and facts disagree, which the type checker must reject."""
 
-from collections.abc import Mapping
-from types import MappingProxyType
 from typing import ClassVar, Self
 
 from lorecraft.project.item import ItemType
@@ -13,7 +11,7 @@ from lorecraft.rules.subject import Gate, QueriedItemRule, SpecPart, WhenSpec
 class WrongQuery(QueriedItemRule[int]):
     """Judges an `int` but names a query that returns `TitleFacts`."""
 
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.STRUCTURE),
         }
@@ -38,7 +36,7 @@ def symlink_depth(_: SymlinkPrimitives) -> int:
 class WrongSubjectQuery(QueriedItemRule[int]):
     """An item rule naming a symlink query, which the type checker must reject."""
 
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.STRUCTURE),
         }

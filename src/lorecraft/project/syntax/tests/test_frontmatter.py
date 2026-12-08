@@ -9,7 +9,6 @@ from textwrap import dedent
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt
 
 from ..frontmatter import (
@@ -38,7 +37,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'name': 'guide', 'type': 'rule'}), 'the data is the decoded mapping'
+        assert node.data == frozendict({'name': 'guide', 'type': 'rule'}), 'the data is the decoded mapping'
 
     def test_decode_frontmatter_with_a_mapping_returns_each_key_on_its_document_line(self) -> None:
         #: Given
@@ -159,7 +158,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'a': f'x{separator}y', 'b': 1}),
+            data=frozendict({'a': f'x{separator}y', 'b': 1}),
             keys=(
                 FrontmatterKey(name='a', line=LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey(name='b', line=LineNumber(NonZeroUnsignedInt(3))),
@@ -177,7 +176,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'a': f'x{separator}y', 'b': 1}),
+            data=frozendict({'a': f'x{separator}y', 'b': 1}),
             keys=(
                 FrontmatterKey(name='a', line=LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey(name='b', line=LineNumber(NonZeroUnsignedInt(3))),
@@ -197,7 +196,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a separator inside quotes is text, got {node!r}'
-        assert node.data == FrozenMapping({'a': f'x {separator} y'}), (
+        assert node.data == frozendict({'a': f'x {separator} y'}), (
             'the spaces around a separator stay, as it ends no line'
         )
 
@@ -213,7 +212,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a separator inside quotes is text, got {node!r}'
-        assert node.data == FrozenMapping({'a': f'x {separator} y'}), (
+        assert node.data == frozendict({'a': f'x {separator} y'}), (
             'the spaces around a separator stay, as it ends no line'
         )
 
@@ -229,7 +228,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a separator inside quotes is text, got {node!r}'
-        assert node.data == FrozenMapping({'a': f'x{separator}--- y'}), (
+        assert node.data == frozendict({'a': f'x{separator}--- y'}), (
             'a marker is written at the start of a line, and a separator starts none'
         )
 
@@ -245,7 +244,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a separator inside quotes is text, got {node!r}'
-        assert node.data == FrozenMapping({'a': f'x{separator}... y'}), (
+        assert node.data == frozendict({'a': f'x{separator}... y'}), (
             'a marker is written at the start of a line, and a separator starts none'
         )
 
@@ -261,7 +260,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a separator inside quotes is text, got {node!r}'
-        assert node.data == FrozenMapping({'a': f'x{separator} y'}), (
+        assert node.data == frozendict({'a': f'x{separator} y'}), (
             'the line break folds as usual and the separator stays'
         )
 
@@ -307,7 +306,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'a': f'x{separator}y', 'b': 1}),
+            data=frozendict({'a': f'x{separator}y', 'b': 1}),
             keys=(
                 FrontmatterKey(name='a', line=LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey(name='b', line=LineNumber(NonZeroUnsignedInt(3))),
@@ -342,7 +341,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'a': f'x{separator}y', 'b': 1}),
+            data=frozendict({'a': f'x{separator}y', 'b': 1}),
             keys=(
                 FrontmatterKey(name='a', line=LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey(name='b', line=LineNumber(NonZeroUnsignedInt(3))),
@@ -361,7 +360,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'a': FrozenMapping({'a': None, 'b': 'c'})}),
+            data=frozendict({'a': frozendict({'a': None, 'b': 'c'})}),
             keys=(FrontmatterKey(name='a', line=LineNumber(NonZeroUnsignedInt(2))),),
             repeats=(),
         ), 'YAML 1.2 ends a plain scalar at a `:` before a flow indicator, so `a` is a key with no value'
@@ -563,7 +562,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'guide', '2026-10-04': 'launch'}),
+            data=frozendict({'name': 'guide', '2026-10-04': 'launch'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('2026-10-04', LineNumber(NonZeroUnsignedInt(3))),
@@ -632,7 +631,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'guide', '1': 'one'}),
+            data=frozendict({'name': 'guide', '1': 'one'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('1', LineNumber(NonZeroUnsignedInt(3))),
@@ -671,7 +670,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'other', 'type': 'rule'}),
+            data=frozendict({'name': 'other', 'type': 'rule'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),
@@ -709,7 +708,7 @@ class TestDecodeFrontmatter:
                 LineNumber(NonZeroUnsignedInt(5)),
             ),
         ), 'a nested key written again is listed on its own line, pointing back at the first'
-        assert node.data == FrozenMapping({'name': 'guide', 'metadata': FrozenMapping({'author': 'b'})}), (
+        assert node.data == frozendict({'name': 'guide', 'metadata': frozendict({'author': 'b'})}), (
             'the later value stands, so the other fields of the block are still read'
         )
 
@@ -786,7 +785,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'guide', '=': 1}),
+            data=frozendict({'name': 'guide', '=': 1}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('=', LineNumber(NonZeroUnsignedInt(3))),
@@ -1269,7 +1268,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'name': 'guide', 'score': '50%', 'rate': '%YAML', 'note': 'a %TAG'}), (
+        assert node.data == frozendict({'name': 'guide', 'score': '50%', 'rate': '%YAML', 'note': 'a %TAG'}), (
             'a `%` is a directive only as the first character of a line'
         )
 
@@ -1346,7 +1345,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'name': 'guide', 'count': digits}), (
+        assert node.data == frozendict({'name': 'guide', 'count': digits}), (
             'an integer with more digits than Python converts stays its text, rather than failing the block'
         )
 
@@ -1362,7 +1361,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'name': 'guide', 'weight': '1e999'}), (
+        assert node.data == frozendict({'name': 'guide', 'weight': '1e999'}), (
             'a float past what Python holds would be infinity, which JSON has no number for, so it stays its text'
         )
 
@@ -1388,7 +1387,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping(
+        assert node.data == frozendict(
             {
                 'a': None,
                 'b': None,
@@ -1423,7 +1422,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping(
+        assert node.data == frozendict(
             {
                 'a': 'yes',
                 'b': 'on',
@@ -1452,7 +1451,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'a': '12', 'b': 'true', 'c': '12\n', 'd': 'null\n'}), (
+        assert node.data == frozendict({'a': '12', 'b': 'true', 'c': '12\n', 'd': 'null\n'}), (
             'only a plain scalar is resolved; a quoted or block scalar is its text, whatever it reads like'
         )
 
@@ -1570,7 +1569,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'a': 'x --- y'}), (
+        assert node.data == frozendict({'a': 'x --- y'}), (
             'a marker is three characters at the start of a line, so an indented one is text'
         )
 
@@ -1589,7 +1588,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'a': '---', 'b': '...', 'c': '--- x', 'd': '---\n'}), (
+        assert node.data == frozendict({'a': '---', 'b': '...', 'c': '--- x', 'd': '---\n'}), (
             'a marker is three characters at the start of a line, not inside a value or an indented line'
         )
 
@@ -1725,9 +1724,9 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a blank line shorter than the text is part of the scalar, got {node!r}'
-        assert node.data == FrozenMapping(
-            {'name': 'guide', 'notes': FrozenMapping({'summary': '\nFirst paragraph.\n'})}
-        ), 'the blank line is part of the scalar, before the text'
+        assert node.data == frozendict({'name': 'guide', 'notes': frozendict({'summary': '\nFirst paragraph.\n'})}), (
+            'the blank line is part of the scalar, before the text'
+        )
 
     def test_decode_frontmatter_with_a_literal_scalar_after_a_one_space_line_returns_its_text(self) -> None:
         #: Given
@@ -1739,7 +1738,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a one-space line before the text is accepted, got {node!r}'
-        assert node.data == FrozenMapping({'a': '\nx\n'}), 'the scalar is a blank line and the text'
+        assert node.data == frozendict({'a': '\nx\n'}), 'the scalar is a blank line and the text'
 
     def test_decode_frontmatter_with_a_folded_scalar_after_a_one_space_line_returns_its_text(self) -> None:
         #: Given
@@ -1751,7 +1750,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a one-space line before the text is accepted, got {node!r}'
-        assert node.data == FrozenMapping({'a': '\nx\n'}), 'the scalar is a blank line and the text'
+        assert node.data == frozendict({'a': '\nx\n'}), 'the scalar is a blank line and the text'
 
     def test_decode_frontmatter_with_a_literal_scalar_after_a_line_of_the_parent_indent_returns_its_text(self) -> None:
         #: Given
@@ -1763,7 +1762,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a blank line indented less than the text is accepted, got {node!r}'
-        assert node.data == FrozenMapping({'a': '\nx\n'}), 'the scalar is a blank line and the text'
+        assert node.data == frozendict({'a': '\nx\n'}), 'the scalar is a blank line and the text'
 
     def test_decode_frontmatter_with_a_merge_key_returns_invalid_yaml_on_its_line(self) -> None:
         #: Given
@@ -1808,7 +1807,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'name': 'review', '<<': 'a', 'other': '<<'}), (
+        assert node.data == frozendict({'name': 'review', '<<': 'a', 'other': '<<'}), (
             'only a plain `<<` key merges: a quoted one, and a `<<` value, are text'
         )
 
@@ -1826,7 +1825,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'a': 'b&c', 'b': '2*3', 'c': 'wow!', 'd': '&x *y !z'}), (
+        assert node.data == frozendict({'a': 'b&c', 'b': '2*3', 'c': 'wow!', 'd': '&x *y !z'}), (
             'an anchor, an alias or a tag starts a node; inside a value the character is text'
         )
 
@@ -1841,7 +1840,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'a': ('what?',)}), (
+        assert node.data == frozendict({'a': ('what?',)}), (
             'a `?` inside a plain scalar is text, so the flow sequence is an accepted one'
         )
 
@@ -1854,7 +1853,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'a': ('what ? x',)}), (
+        assert node.data == frozendict({'a': ('what ? x',)}), (
             'a `?` after a scalar is part of the plain scalar, as YAML 1.2 reads it'
         )
 
@@ -2009,7 +2008,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'why?': 'a', '': 'b', 'c': 'd?'}), (
+        assert node.data == frozendict({'why?': 'a', '': 'b', 'c': 'd?'}), (
             'a `?` inside a plain scalar is text, and a quoted empty key is a string'
         )
 
@@ -2027,8 +2026,8 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping(
-            {'tags': ('a', 'b c'), 'size': FrozenMapping({'w': 1, 'h': 2}), 'none': (), 'empty': FrozenMapping({})}
+        assert node.data == frozendict(
+            {'tags': ('a', 'b c'), 'size': frozendict({'w': 1, 'h': 2}), 'none': (), 'empty': frozendict({})}
         ), 'a flow collection of scalars on one line is accepted, empty or not'
 
     def test_decode_frontmatter_with_chomping_indicators_returns_them(self) -> None:
@@ -2045,7 +2044,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'keep': 'x\n', 'strip': 'y'}), (
+        assert node.data == frozendict({'keep': 'x\n', 'strip': 'y'}), (
             'a chomping indicator is accepted, and only an indentation indicator is refused'
         )
 
@@ -2063,7 +2062,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'tags': ('a', 12), 'name': 'guide'}), (
+        assert node.data == frozendict({'tags': ('a', 12), 'name': 'guide'}), (
             'a block sequence under its key, not indented, is a list of its scalar items'
         )
 
@@ -2081,7 +2080,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'title': 'A long title that runs on', 'name': 'guide'}), (
+        assert node.data == frozendict({'title': 'A long title that runs on', 'name': 'guide'}), (
             'the lines of a plain scalar are folded into one string, joined by single spaces'
         )
 
@@ -2094,7 +2093,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'t': "it's"}), 'a doubled single quote is one quote'
+        assert node.data == frozendict({'t': "it's"}), 'a doubled single quote is one quote'
 
     def test_decode_frontmatter_with_a_multi_line_single_quoted_scalar_returns_one_string(self) -> None:
         #: Given
@@ -2109,7 +2108,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'t': 'first second', 'name': 'guide'}), (
+        assert node.data == frozendict({'t': 'first second', 'name': 'guide'}), (
             'a single-quoted scalar continued on a more indented line is folded into one string'
         )
 
@@ -2122,7 +2121,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'t': 'a\tbé'}), 'each escape is decoded to the character it names'
+        assert node.data == frozendict({'t': 'a\tbé'}), 'each escape is decoded to the character it names'
 
     def test_decode_frontmatter_with_comments_and_blank_lines_returns_the_mapping_without_them(self) -> None:
         #: Given
@@ -2139,7 +2138,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'guide', 'type': 'rule'}),
+            data=frozendict({'name': 'guide', 'type': 'rule'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(3))),
                 FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(6))),
@@ -2155,7 +2154,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'guide', 'type': 'rule'}),
+            data=frozendict({'name': 'guide', 'type': 'rule'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),
@@ -2176,7 +2175,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping({'people': (FrozenMapping({'name': 'a', 'url': 'b'}), ('c', 'd'))}), (
+        assert node.data == frozendict({'people': (frozendict({'name': 'a', 'url': 'b'}), ('c', 'd'))}), (
             'a block mapping and a flow sequence are accepted as items of a block sequence'
         )
 
@@ -2377,7 +2376,7 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert node == Frontmatter(
-            data=FrozenMapping({'name': 'a]]'}),
+            data=frozendict({'name': 'a]]'}),
             keys=(FrontmatterKey(name='name', line=LineNumber(NonZeroUnsignedInt(2))),),
             repeats=(),
         ), 'a bracket inside a plain value is text, so the value keeps both'
@@ -3014,10 +3013,10 @@ class TestDecodeFrontmatter:
 
         #: Then
         assert isinstance(node, Frontmatter), f'a YAML mapping is frontmatter, got {node!r}'
-        assert node.data == FrozenMapping(
+        assert node.data == frozendict(
             {
                 'tags': ('a', 'b'),
-                'meta': FrozenMapping({'owner': 'me', 'see': (FrozenMapping({'x': 1}),)}),
+                'meta': frozendict({'owner': 'me', 'see': (frozendict({'x': 1}),)}),
             }
         ), 'every mapping is a frozen mapping and every list a tuple, at any depth'
 
@@ -3052,7 +3051,7 @@ class TestFrontmatterFromPairs:
 
         #: Then
         assert isinstance(frontmatter, Frontmatter), f'a YAML mapping is frontmatter, got {frontmatter!r}'
-        assert frontmatter.data == FrozenMapping({'name': 'last', 'type': 'rule'}), (
+        assert frontmatter.data == frozendict({'name': 'last', 'type': 'rule'}), (
             f'the data holds the last value of a repeated key, got {frontmatter.data!r}'
         )
         assert [key.line.value for key in frontmatter.keys] == [2, 3, 4], (
@@ -3065,7 +3064,7 @@ class TestFrontmatterFindKeyLine:
     def test_find_key_line_with_a_present_key_returns_its_line(self) -> None:
         #: Given
         frontmatter = Frontmatter(
-            data=FrozenMapping({'type': 'rule'}), keys=(FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),)
+            data=frozendict({'type': 'rule'}), keys=(FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),)
         )
 
         #: When
@@ -3077,7 +3076,7 @@ class TestFrontmatterFindKeyLine:
     def test_find_key_line_with_a_repeated_key_returns_the_line_of_its_last_occurrence(self) -> None:
         #: Given
         frontmatter = Frontmatter(
-            data=FrozenMapping({'name': 'other'}),
+            data=frozendict({'name': 'other'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(5))),
@@ -3095,7 +3094,7 @@ class TestFrontmatterFindKeyLine:
     def test_find_key_line_with_an_absent_key_returns_none(self) -> None:
         #: Given
         frontmatter = Frontmatter(
-            data=FrozenMapping({'type': 'rule'}), keys=(FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),)
+            data=frozendict({'type': 'rule'}), keys=(FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),)
         )
 
         #: When

@@ -9,10 +9,9 @@ share this module because the view is built from the snapshot's records and answ
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import assert_never
+from typing import Self, assert_never, cast
 
 from lorecraft.core.error import Error
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import ROOT, RootRelativePath
 
 from .root_expansion import ResolvedDirectory, ResolvedFile, find_destination
@@ -186,7 +185,7 @@ class InvalidSnapshotTreeError(Error):
         super().__init__(f'{path} is recorded below {ancestor}, which is recorded as {kind.name}')
 
 
-class SnapshotRecords(FrozenMapping[RootRelativePath, EntryRecord]):
+class SnapshotRecords(frozendict[RootRelativePath, EntryRecord]):
     """The records of one snapshot, keyed by path, never holding a record below a path that is no directory.
 
     Every record sits at a resolved path, so each recorded ancestor of a record is a directory. A file at `a` with a
@@ -201,28 +200,32 @@ class SnapshotRecords(FrozenMapping[RootRelativePath, EntryRecord]):
 
     __slots__ = ()
 
-    def __init__(self, items: Mapping[RootRelativePath, EntryRecord]) -> None:
+    def __new__(cls, items: Mapping[RootRelativePath, EntryRecord]) -> Self:
         """Copy the records and refuse them if any sits below a path that is no directory.
 
         Args:
             items: One record for each path, in any order; copied, so the caller may change it afterwards.
         """
-        super().__init__(items)
+        # A `frozendict` is filled when it is created, not in `__init__`, so the check runs here, on the new value.
+        # SAFETY: `frozendict.__new__` builds an instance of the class it is called on, `cls`; the stub types its
+        # result as the plain `frozendict` alone.
+        records = cast(Self, super().__new__(cls, items))
         # Each ancestor is looked at once, however many records share it: a walk up from a record stops at the first
         # ancestor already looked at, since everything above that one was looked at with it.
         checked: set[RootRelativePath] = set()
-        for path in self:
+        for path in records:
             if path == ROOT:
                 continue
             ancestor = path.parent
             while ancestor not in checked:
-                above = self.get(ancestor)
+                above = records.get(ancestor)
                 if above is not None and above.kind is not EntryKind.DIRECTORY:
                     raise InvalidSnapshotTreeError(path, ancestor, above.kind)
                 checked.add(ancestor)
                 if ancestor == ROOT:
                     break
                 ancestor = ancestor.parent
+        return records
 
 
 # Reserved, not implemented: `with_file(path, data) -> Snapshot`, a copy with one file's record replaced or added, for

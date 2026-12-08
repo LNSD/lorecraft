@@ -18,7 +18,6 @@ from typing import Self, assert_never
 
 from lorecraft.agents import AgentName
 from lorecraft.core.error import Error
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.project.aspect import (
@@ -438,7 +437,7 @@ class Corpus:
     """
 
     corpus_spec: CorpusSpec
-    namespaces: FrozenMapping[AspectNamespace, CorpusNamespace]
+    namespaces: frozendict[AspectNamespace, CorpusNamespace]
     filenames: frozenset[AspectFilename]
 
     @property
@@ -614,11 +613,11 @@ class WorkspaceModel:
     unchecked_symlinks: tuple[RootRelativePath, ...] = ()
     repository_schema_inputs: tuple[RepositorySchemaInput, ...] = ()
     builtin_layers: tuple[BuiltinSpecLayer, ...] = ()
-    corpora: FrozenMapping[CorpusName, Corpus] = field(init=False, default=FrozenMapping({}))
-    skill_locations: FrozenMapping[SkillRef, SkillLocation] = field(init=False, default=FrozenMapping({}))
-    outside_symlinks: FrozenMapping[RootRelativePath, OutsideSymlink] = field(init=False, default=FrozenMapping({}))
+    corpora: frozendict[CorpusName, Corpus] = field(init=False, default=frozendict({}))
+    skill_locations: frozendict[SkillRef, SkillLocation] = field(init=False, default=frozendict({}))
+    outside_symlinks: frozendict[RootRelativePath, OutsideSymlink] = field(init=False, default=frozendict({}))
     # Derived from builtin_layers and repository_schema_inputs, never passed in; replace() recomputes it.
-    schema_inputs: FrozenMapping[SchemaRef, SchemaInput] = field(init=False, default=FrozenMapping({}))
+    schema_inputs: frozendict[SchemaRef, SchemaInput] = field(init=False, default=frozendict({}))
 
     def __post_init__(self) -> None:
         """Derive the corpus, skill and symlink lookups, and check the reserved meta corpus.
@@ -634,19 +633,19 @@ class WorkspaceModel:
             if corpus.name in corpora:
                 raise DuplicateCorpusNameError(corpus.name)
             corpora[corpus.name] = corpus
-        object.__setattr__(self, 'corpora', FrozenMapping(corpora))
+        object.__setattr__(self, 'corpora', frozendict(corpora))
         skill_locations: dict[SkillRef, SkillLocation] = {}
         for location in sorted(self.skill_location_values):
             if location.ref in skill_locations:
                 raise DuplicateSkillLocationRefError(location.ref)
             skill_locations[location.ref] = location
-        object.__setattr__(self, 'skill_locations', FrozenMapping(skill_locations))
+        object.__setattr__(self, 'skill_locations', frozendict(skill_locations))
         outside_symlinks: dict[RootRelativePath, OutsideSymlink] = {}
         for outside in sorted(self.outside_symlink_values, key=lambda value: value.path):
             if outside.path in outside_symlinks:
                 raise DuplicateOutsideSymlinkPathError(outside.path)
             outside_symlinks[outside.path] = outside
-        object.__setattr__(self, 'outside_symlinks', FrozenMapping(outside_symlinks))
+        object.__setattr__(self, 'outside_symlinks', frozendict(outside_symlinks))
         schema_inputs: dict[SchemaRef, SchemaInput] = {}
         for layer in self.builtin_layers:
             for schema_input in layer.registered_schema_inputs:
@@ -657,7 +656,7 @@ class WorkspaceModel:
             if schema_input.reference in schema_inputs:
                 raise DuplicateSchemaRefError(schema_input.reference)
             schema_inputs[schema_input.reference] = schema_input
-        object.__setattr__(self, 'schema_inputs', FrozenMapping(schema_inputs))
+        object.__setattr__(self, 'schema_inputs', frozendict(schema_inputs))
 
     @property
     def sorted_corpora(self) -> tuple[Corpus, ...]:

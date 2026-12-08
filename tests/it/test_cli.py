@@ -12,7 +12,6 @@ import sys
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 from textwrap import dedent
-from types import MappingProxyType
 from typing import Final
 
 import pytest
@@ -49,7 +48,7 @@ CHECKLIST_AND_FRONTMATTER_SPEC: Final[str] = dedent(
 
 # The help is drawn by Rich, which reads the terminal it draws for and honours FORCE_COLOR even on a dumb terminal.
 # Fix the width and explicitly disable colour so help snapshots are stable under every CI environment.
-PLAIN_TERMINAL: Final[Mapping[str, str | None]] = MappingProxyType(
+PLAIN_TERMINAL: Final[Mapping[str, str | None]] = frozendict(
     {'TERM': 'dumb', 'COLUMNS': '80', 'FORCE_COLOR': None, 'NO_COLOR': '1'}
 )
 

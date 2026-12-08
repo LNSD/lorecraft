@@ -1,8 +1,6 @@
 """A sample rule at `allow` over the token count: a document holds no token at all."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self
 
 from lorecraft.core.num import NonZeroUnsignedInt
@@ -34,7 +32,7 @@ class EmptyDocument(QueriedItemRule[TokenCount]):
     NAME: ClassVar[RuleName] = RuleName('empty-document')
     LEVEL: ClassVar[Level] = Level.ALLOW
     SINCE: ClassVar[Release] = Release('1.0.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET),
         }

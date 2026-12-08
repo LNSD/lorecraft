@@ -6,7 +6,6 @@ reads what any of a skill's files has, so a `SKILL.md` is judged the same way.
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.link_target import (
@@ -25,16 +24,16 @@ from lorecraft.rules.tests.fake_database import FakeDocumentMarkdownDatabase, Fa
 from ..escaping_link import EscapingLink
 
 
-def _escaping(url: str) -> FrozenMapping[NormalisedLinkPath, LinkTargetEntry]:
+def _escaping(url: str) -> frozendict[NormalisedLinkPath, LinkTargetEntry]:
     """A file's one escaping-link failure, keyed by its normalised path.
 
     Args:
         url: The link's destination, already percent-decoded and normalised, as the key of its entry.
     """
-    return FrozenMapping({NormalisedLinkPath.parse(url): LinkTargetFailure(EscapingTarget())})
+    return frozendict({NormalisedLinkPath.parse(url): LinkTargetFailure(EscapingTarget())})
 
 
-def _inside(url: str, path: str) -> FrozenMapping[NormalisedLinkPath, LinkTargetEntry]:
+def _inside(url: str, path: str) -> frozendict[NormalisedLinkPath, LinkTargetEntry]:
     """The link targets of a file whose one link leads to a path the snapshot holds inside the skill.
 
     Args:
@@ -43,7 +42,7 @@ def _inside(url: str, path: str) -> FrozenMapping[NormalisedLinkPath, LinkTarget
     """
     target_path = RootRelativePath.parse(path)
     target = LinkTarget(FileTarget(target_path))
-    return FrozenMapping({NormalisedLinkPath.parse(url): target})
+    return frozendict({NormalisedLinkPath.parse(url): target})
 
 
 @pytest.mark.unit

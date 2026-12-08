@@ -21,7 +21,6 @@ import pytest
 from lib.database import find_file, is_in_scope
 from lib.tree import from_tree
 from lorecraft.core.lines import Line
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt, UnsignedInt
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.project.aspect import AspectFilename
@@ -668,7 +667,7 @@ class TestDatabase:
 
         #: Then
         assert isinstance(frontmatter, Frontmatter), 'the snapshot bytes decode into a frontmatter node'
-        assert frontmatter.data == FrozenMapping({'name': 'guide'}), 'the frontmatter holds the snapshot content'
+        assert frontmatter.data == frozendict({'name': 'guide'}), 'the frontmatter holds the snapshot content'
 
     def test_frontmatter_called_twice_returns_the_first_answer(self) -> None:
         #: Given

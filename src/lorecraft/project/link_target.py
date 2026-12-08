@@ -19,7 +19,6 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, assert_never
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.project.aspect import AspectFilename
 from lorecraft.project.corpus import CorpusName
@@ -218,7 +217,7 @@ def link_targets_of(
                 targets[normalised] = LinkTargetFailure(error=error)
             case _:
                 assert_never(joined)
-    return FrozenMapping(targets)
+    return frozendict(targets)
 
 
 def _joined_path(normalised: PurePosixPath, base: LinkBase) -> JoinedPath | JoinFailure:

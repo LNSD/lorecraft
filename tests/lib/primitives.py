@@ -4,7 +4,6 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import cast
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import UnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.aspect import AspectFilename, AspectName
@@ -101,7 +100,7 @@ class StructurePrimitives:
     heading_list: tuple[Heading, ...] = ()
     token_total: TokenCount = TokenCount(UnsignedInt(0))
     link_list: tuple[Link, ...] = ()
-    target_map: Mapping[NormalisedLinkPath, LinkTargetEntry] = FrozenMapping({})
+    target_map: Mapping[NormalisedLinkPath, LinkTargetEntry] = frozendict({})
     link_base_value: LinkBase | None = None
     name: AspectFilename | SpecName | None = None
     line_total: LineCount = LineCount(UnsignedInt(0))
@@ -191,7 +190,7 @@ class StructurePrimitives:
                 inputs[reference] = RepositorySchemaInput(
                     reference, RepositoryOrigin(schema.spec, 'test'), schema.schema.schema
                 )
-        return FrozenMapping(inputs)
+        return frozendict(inputs)
 
     def schema_input(self, reference: SchemaRef) -> SchemaInput | None:
         """Resolve one standalone schema reference from the fake registry."""

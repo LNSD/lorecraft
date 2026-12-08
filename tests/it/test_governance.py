@@ -13,7 +13,6 @@ import pytest
 
 from lib.tree import from_tree
 from lorecraft import rules
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import RootRelativePath
 from lorecraft.engine import check_subjects
 from lorecraft.project.aspect import AspectFilename, AspectNamespace
@@ -149,7 +148,7 @@ class TestGovernance:
         )
         assert corpus is not None, 'the snapshot declares corpus `code`'
         namespace = AspectNamespace.parse('rust')
-        other_namespaces = FrozenMapping({**corpus.namespaces, namespace: CorpusNamespace(files=(), structure=None)})
+        other_namespaces = frozendict({**corpus.namespaces, namespace: CorpusNamespace(files=(), structure=None)})
         with_other_namespace = replace(corpus, namespaces=other_namespaces)
         filename = TYPING_DOCUMENT.filename
 

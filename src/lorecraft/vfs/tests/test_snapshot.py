@@ -7,7 +7,6 @@ the SYMLINK and OTHER entries a scan would record are written out by hand. The s
 
 from collections.abc import Mapping
 from pathlib import PurePosixPath
-from types import MappingProxyType
 from typing import Final
 
 import pytest
@@ -134,7 +133,7 @@ def _climbing_chain_snapshot() -> Snapshot:
 
 # What a scan records for `.agents/skills/SKILL.md -> ../../REVIEW.md` when it follows the link: the bytes sit at
 # the resolved path, in a directory the scan never listed.
-FILE_BEHIND_A_LINK: Final[Mapping[str, EntryRecord]] = MappingProxyType(
+FILE_BEHIND_A_LINK: Final[frozendict[str, EntryRecord]] = frozendict(
     {
         '.agents/skills': DirectoryRecord(listed=True),
         '.agents/skills/SKILL.md': SymlinkRecord(_target('../../REVIEW.md')),

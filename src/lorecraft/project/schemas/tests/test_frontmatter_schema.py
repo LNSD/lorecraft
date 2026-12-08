@@ -5,7 +5,7 @@
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping, Plain
+from lorecraft.core.mapping import Plain, freeze
 from lorecraft.core.num import UnsignedInt
 from lorecraft.jsonschema import JsonType
 
@@ -40,7 +40,7 @@ from ..structure_failure import (
 class TestFrontmatterSchema:
     def test_equal_schemas_compare_and_hash_by_schema(self) -> None:
         #: Given
-        schema = FrozenMapping.from_plain({'type': 'object', 'required': ['name']})
+        schema = freeze({'type': 'object', 'required': ['name']})
         first = FrontmatterSchema(schema=schema)
         second = FrontmatterSchema(schema=schema)
 
@@ -52,26 +52,26 @@ class TestFrontmatterSchema:
     def test_parse_with_an_object_schema_keeps_it(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'required': ['name'], 'description': 'read by people'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         frontmatter = FrontmatterSchema.parse(mapping)
 
         #: Then
         assert isinstance(frontmatter, FrontmatterSchema), f'the schema is held, got {frontmatter!r}'
-        assert frontmatter.schema == FrozenMapping.from_plain(schema), 'a well-formed object schema is held unchanged'
+        assert frontmatter.schema == freeze(schema), 'a well-formed object schema is held unchanged'
 
     def test_parse_with_the_draft_2020_12_dialect_in_schema_keeps_it(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'type': 'object'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         frontmatter = FrontmatterSchema.parse(mapping)
 
         #: Then
         assert isinstance(frontmatter, FrontmatterSchema), f'the schema is held, got {frontmatter!r}'
-        assert frontmatter.schema == FrozenMapping.from_plain(schema), 'naming the dialect the check applies is allowed'
+        assert frontmatter.schema == freeze(schema), 'naming the dialect the check applies is allowed'
 
     def test_parse_with_root_combinators_beside_the_type_keeps_it(self) -> None:
         #: Given
@@ -80,35 +80,33 @@ class TestFrontmatterSchema:
             'if': {'properties': {'type': {'const': 'pattern'}}},
             'then': {'required': ['scope']},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         frontmatter = FrontmatterSchema.parse(mapping)
 
         #: Then
         assert isinstance(frontmatter, FrontmatterSchema), f'the schema is held, got {frontmatter!r}'
-        assert frontmatter.schema == FrozenMapping.from_plain(schema), (
-            'a combinator at the root is allowed next to the object type'
-        )
+        assert frontmatter.schema == freeze(schema), 'a combinator at the root is allowed next to the object type'
 
     def test_parse_with_an_id_inside_an_enum_value_keeps_it(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'ref': {'enum': [{'$id': 'data'}]}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         frontmatter = FrontmatterSchema.parse(mapping)
 
         #: Then
         assert isinstance(frontmatter, FrontmatterSchema), f'the schema is held, got {frontmatter!r}'
-        assert frontmatter.schema == FrozenMapping.from_plain(schema), (
+        assert frontmatter.schema == freeze(schema), (
             'a value under enum is data, not a schema, so its $id is no resource'
         )
 
     def test_parse_with_a_malformed_schema_returns_invalid_frontmatter_schema(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'required': 'name'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -121,7 +119,7 @@ class TestFrontmatterSchema:
     def test_parse_without_a_type_returns_untyped_frontmatter_schema(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'required': ['name']}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -132,7 +130,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_non_object_type_returns_untyped_frontmatter_schema(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'array'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -143,7 +141,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_type_list_returns_untyped_frontmatter_schema(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': ['object', 'null']}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -154,7 +152,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_dangling_local_ref_returns_unresolvable_frontmatter_schema_ref(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'name': {'$ref': '#/$defs/missing'}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -170,7 +168,7 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'name': {'$ref': 'https://example.com/name.json'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -183,7 +181,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_ref_to_its_own_schema_returns_cyclic_frontmatter_schema_ref(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', '$ref': '#'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -200,7 +198,7 @@ class TestFrontmatterSchema:
             'allOf': [{'$ref': '#/$defs/a'}],
             '$defs': {'a': {'anyOf': [{'$ref': '#/$defs/b'}]}, 'b': {'$ref': '#/$defs/a'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -211,7 +209,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_ref_cycle_through_dependent_schemas_returns_cyclic_frontmatter_schema_ref(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'dependentSchemas': {'a': {'$ref': '#'}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -225,7 +223,7 @@ class TestFrontmatterSchema:
             'type': 'object',
             '$defs': {'a': {'$ref': '#/$defs/b'}, 'b': {'$ref': '#/$defs/a'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -236,7 +234,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_recursive_ref_below_properties_returns_the_schema(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'child': {'$ref': '#'}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         parsed = FrontmatterSchema.parse(mapping)
@@ -251,7 +249,7 @@ class TestFrontmatterSchema:
             'properties': {'name': {'$ref': '#/$defs/name'}},
             '$defs': {'name': {'type': 'string'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         parsed = FrontmatterSchema.parse(mapping)
@@ -266,7 +264,7 @@ class TestFrontmatterSchema:
             'properties': {'name': {'$ref': '#label'}},
             '$defs': {'name': {'$anchor': 'label', 'type': 'string'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         parsed = FrontmatterSchema.parse(mapping)
@@ -277,7 +275,7 @@ class TestFrontmatterSchema:
     def test_parse_with_an_empty_ref_returns_the_schema(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'child': {'$ref': ''}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         parsed = FrontmatterSchema.parse(mapping)
@@ -292,7 +290,7 @@ class TestFrontmatterSchema:
             'required': ['name'],
             'properties': {'name': {'$ref': '#/required/0'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -305,7 +303,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_dangling_dynamic_ref_returns_unresolvable_frontmatter_schema_ref(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'name': {'$dynamicRef': '#/$defs/missing'}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -321,7 +319,7 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'name': {'$dynamicRef': 'https://example.com/name.json'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -334,7 +332,7 @@ class TestFrontmatterSchema:
     def test_parse_with_an_id_returns_frontmatter_schema_id(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'$id': 'https://example.com/code', 'type': 'object'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -345,7 +343,7 @@ class TestFrontmatterSchema:
     def test_parse_with_an_id_in_a_nested_schema_returns_frontmatter_schema_id(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'name': {'$id': 'https://example.com/name'}}}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -356,7 +354,7 @@ class TestFrontmatterSchema:
     def test_parse_with_a_foreign_dialect_returns_foreign_frontmatter_dialect(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'$schema': 'http://json-schema.org/draft-07/schema#', 'type': 'object'}
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -374,7 +372,7 @@ class TestFrontmatterSchema:
             'type': 'object',
             '$defs': {'scope': {'$schema': 'http://json-schema.org/draft-07/schema#', 'type': 'string'}},
         }
-        mapping = FrozenMapping.from_plain(schema)
+        mapping = freeze(schema)
 
         #: When
         failure = FrontmatterSchema.parse(mapping)
@@ -386,9 +384,9 @@ class TestFrontmatterSchema:
 
     def test_validate_with_a_conforming_frontmatter_returns_no_problems(self) -> None:
         #: Given
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain({'type': 'object', 'required': ['name']}))
+        frontmatter = FrontmatterSchema(schema=freeze({'type': 'object', 'required': ['name']}))
         data: dict[str, Plain] = {'name': 'guide'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -398,11 +396,9 @@ class TestFrontmatterSchema:
 
     def test_validate_without_two_required_fields_returns_one_missing_problem_each(self) -> None:
         #: Given
-        frontmatter = FrontmatterSchema(
-            schema=FrozenMapping.from_plain({'type': 'object', 'required': ['name', 'type']})
-        )
+        frontmatter = FrontmatterSchema(schema=freeze({'type': 'object', 'required': ['name', 'type']}))
         data: dict[str, Plain] = {}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -415,11 +411,9 @@ class TestFrontmatterSchema:
 
     def test_validate_with_one_of_two_required_fields_present_returns_a_missing_problem_for_the_other(self) -> None:
         #: Given
-        frontmatter = FrontmatterSchema(
-            schema=FrozenMapping.from_plain({'type': 'object', 'required': ['name', 'type']})
-        )
+        frontmatter = FrontmatterSchema(schema=freeze({'type': 'object', 'required': ['name', 'type']}))
         data: dict[str, Plain] = {'name': 'guide'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -436,9 +430,9 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'name': {'type': 'string'}, 'type': {'enum': ['rule', 'pattern']}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 3, 'type': 'guide'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -462,9 +456,9 @@ class TestFrontmatterSchema:
             'patternProperties': {'^x-': {}},
             'additionalProperties': False,
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 'guide', 'x-owner': 'me', 'model': 'opus', 'tier': 1}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -493,7 +487,7 @@ class TestFrontmatterSchema:
             'unevaluatedProperties': False,
             '$defs': {'base': {'properties': {'name': {}, 'description': {}}}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {
             'name': 'guide',
             'description': 'A guide.',
@@ -501,7 +495,7 @@ class TestFrontmatterSchema:
             'desc': 'x',
             'tier': 1,
         }
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -528,9 +522,9 @@ class TestFrontmatterSchema:
             'allOf': [{'properties': {'name': {}}}],
             'unevaluatedProperties': {'type': 'string'},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 3, 'owner': 'me', 'tier': 1}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -548,8 +542,8 @@ class TestFrontmatterSchema:
             '$defs': {'s': {'type': 'string'}},
             'unevaluatedProperties': rule,
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
-        mapping = FrozenMapping.from_plain({'x': 1})
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
+        mapping = freeze({'x': 1})
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -565,8 +559,8 @@ class TestFrontmatterSchema:
             'type': 'object',
             'unevaluatedProperties': {'enum': ['yes', 'no']},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
-        mapping = FrozenMapping.from_plain({'x': 'bad'})
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
+        mapping = freeze({'x': 'bad'})
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -584,9 +578,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_value_of_the_wrong_type_returns_a_wrong_type_problem(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'name': {'type': 'string'}}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 3}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -599,9 +593,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_value_outside_an_enum_returns_an_invalid_value_problem(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'type': {'enum': ['rule', 'pattern']}}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'type': 'guide'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -623,9 +617,9 @@ class TestFrontmatterSchema:
             'properties': {'name': {'type': 'string', 'description': 'Kebab-case.', 'examples': ['setup-guide']}},
             'allOf': [{'properties': {'name': {'pattern': '^[a-z-]+$'}}, '$comment': 'Lowercase words only.'}],
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 'Setup'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -652,9 +646,9 @@ class TestFrontmatterSchema:
                 }
             },
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'description': 'Load when x.'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -672,9 +666,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_value_other_than_a_const_returns_the_value_allowed(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'type': {'const': 'rule'}}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'type': 'guide'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -695,9 +689,9 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'tags': {'type': 'array', 'items': {'enum': ['a', 'b']}}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'tags': ['c']}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -713,9 +707,9 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'tags': {'type': 'array', 'items': {'pattern': '^[a-z]+$'}}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'tags': ['A']}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -731,9 +725,9 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'metadata': {'type': 'object', 'properties': {'author': {}}, 'additionalProperties': False}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'metadata': {'owner': 'me'}}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -753,9 +747,9 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'tags': {'type': 'array', 'items': {'type': 'string'}}, 'meta': {'type': 'object'}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'tags': ['a', 'b'], 'meta': {'owner': 'me'}}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -766,9 +760,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_list_where_a_string_belongs_quotes_it_as_a_list(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'name': {'type': 'string'}}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': ['a']}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -780,9 +774,9 @@ class TestFrontmatterSchema:
 
     def test_validate_with_a_rule_over_the_whole_block_returns_a_block_problem(self) -> None:
         #: Given
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain({'type': 'object', 'minProperties': 1}))
+        frontmatter = FrontmatterSchema(schema=freeze({'type': 'object', 'minProperties': 1}))
         data: dict[str, Plain] = {}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -795,9 +789,9 @@ class TestFrontmatterSchema:
     def test_validate_with_too_many_fields_returns_a_block_problem_with_the_limit_and_the_description(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'description': 'A guide.', 'maxProperties': 1}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 'guide', 'type': 'rule'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -815,9 +809,9 @@ class TestFrontmatterSchema:
     def test_validate_with_another_rule_over_the_block_returns_a_block_problem_without_a_typed_limit(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'not': {'required': ['name']}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 'guide'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -834,9 +828,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_key_propertynames_rejects_returns_an_invalid_value_problem_on_the_key(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'propertyNames': {'pattern': '^[a-z]+$'}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'name': 'guide', 'B_': 2}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -849,9 +843,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_missing_dependency_returns_an_invalid_value_problem_on_the_field(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'dependentRequired': {'status': ['owner', 'date']}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'status': 'draft', 'owner': 'me'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -871,9 +865,9 @@ class TestFrontmatterSchema:
                 'name': {'type': 'string', 'examples': ['setup', 'install']},
             },
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -895,8 +889,8 @@ class TestFrontmatterSchema:
             'required': ['value'],
             'properties': {'value': {'examples': [{'k': 'v'}]}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
-        mapping = FrozenMapping.from_plain({})
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
+        mapping = freeze({})
         expected = MissingFieldProblem(
             'value', "'value' is a required property", guidance=FieldGuidance(example='{"k": "v"}')
         )
@@ -914,8 +908,8 @@ class TestFrontmatterSchema:
             'required': ['value'],
             'properties': {'value': {'const': {'k': 'v'}}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
-        mapping = FrozenMapping.from_plain({})
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
+        mapping = freeze({})
         expected = MissingFieldProblem(
             'value',
             "'value' is a required property",
@@ -932,8 +926,8 @@ class TestFrontmatterSchema:
         #: Given
         rule: dict[str, Plain] = {'type': 'string', 'examples': [{'k': 'v'}]}
         schema: dict[str, Plain] = {'type': 'object', 'unevaluatedProperties': rule}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
-        mapping = FrozenMapping.from_plain({'x': 1})
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
+        mapping = freeze({'x': 1})
         expected = InvalidValueProblem(
             'x',
             "1 is not of type 'string'",
@@ -951,8 +945,8 @@ class TestFrontmatterSchema:
         #: Given
         rule: dict[str, Plain] = {'const': {'k': 'v'}}
         schema: dict[str, Plain] = {'type': 'object', 'unevaluatedProperties': rule}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
-        mapping = FrozenMapping.from_plain({'x': 1})
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
+        mapping = freeze({'x': 1})
         expected = InvalidValueProblem(
             'x',
             "{'k': 'v'} was expected",
@@ -974,9 +968,9 @@ class TestFrontmatterSchema:
             'if': {'properties': {'status': {'const': 'stable'}}, 'required': ['status']},
             'then': {'required': ['owner']},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'status': 'stable'}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -989,9 +983,9 @@ class TestFrontmatterSchema:
     def test_validate_with_a_value_of_one_of_several_types_returns_every_type_expected(self) -> None:
         #: Given
         schema: dict[str, Plain] = {'type': 'object', 'properties': {'tags': {'type': ['string', 'null']}}}
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'tags': True}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)
@@ -1009,9 +1003,9 @@ class TestFrontmatterSchema:
             'type': 'object',
             'properties': {'version': {'type': 'string', 'description': 'The version.'}},
         }
-        frontmatter = FrontmatterSchema(schema=FrozenMapping.from_plain(schema))
+        frontmatter = FrontmatterSchema(schema=freeze(schema))
         data: dict[str, Plain] = {'version': 1.5}
-        mapping = FrozenMapping.from_plain(data)
+        mapping = freeze(data)
 
         #: When
         problems = frontmatter.validate(mapping)

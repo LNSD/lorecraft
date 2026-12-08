@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import Self, assert_never
 
 from lorecraft.core.error import Unreachable
-from lorecraft.core.mapping import Frozen, FrozenMapping, Plain
+from lorecraft.core.mapping import Frozen, Plain, thaw
 from lorecraft.core.num import UnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.jsonschema import (
@@ -105,14 +105,14 @@ class FrontmatterSchema:
     The file's path is the structure specification's own (`StructureSpec.path`), not kept here.
 
     Attributes:
-        schema: The decoded schema, frozen all the way down: every object in it is a `FrozenMapping` and every
+        schema: The decoded schema, frozen all the way down: every object in it is a `frozendict` and every
             array a tuple, so no holder can write to the schema `parse` checked, at any depth.
     """
 
-    schema: FrozenMapping[str, Frozen]
+    schema: frozendict[str, Frozen]
 
     @classmethod
-    def parse(cls, schema: FrozenMapping[str, Frozen]) -> Self | FrontmatterSchemaFailure:
+    def parse(cls, schema: frozendict[str, Frozen]) -> Self | FrontmatterSchemaFailure:
         """Check a schema a structure specification can hold a document's frontmatter to.
 
         That is a schema that is a well-formed Draft 2020-12 schema, that does not leave it for another resource or
@@ -126,7 +126,7 @@ class FrontmatterSchema:
             dialect other than Draft 2020-12 in `$schema`, a `$ref` that does not resolve inside the schema, a `$ref`
             cycle that reaches no keyword, or a root that does not say `"type": "object"`.
         """
-        plain = schema.to_plain()
+        plain = thaw(schema)
         failure = check_schema(plain)
         match failure:
             case SchemaMetaError(message):
@@ -149,7 +149,7 @@ class FrontmatterSchema:
             return UntypedFrontmatterSchema()
         return cls(schema=schema)
 
-    def validate(self, data: FrozenMapping[str, Frozen]) -> tuple[FrontmatterProblem, ...]:
+    def validate(self, data: frozendict[str, Frozen]) -> tuple[FrontmatterProblem, ...]:
         """Hold one decoded frontmatter to the schema. Pure: raises nothing.
 
         The messages are `jsonschema`'s own, unlike `AgentSkillsFrontmatterSchema`'s: the schema is the
@@ -167,8 +167,8 @@ class FrontmatterSchema:
             frontmatter conforms.
         """
         # Plain data, as `parse` hands `jsonschema` the schema: it reads only a `dict` as a JSON object.
-        plain = data.to_plain()
-        root_schema = self.schema.to_plain()
+        plain = thaw(data)
+        root_schema = thaw(self.schema)
         problems: list[FrontmatterProblem] = []
         for violation in validate(root_schema, plain):
             for problem in _frontmatter_problems(violation, root_schema, plain):
@@ -458,11 +458,11 @@ def _thaw(value: Frozen) -> Plain:
     """Copy an owned frozen JSON value into the plain containers project guidance reads.
 
     Args:
-        value: A frozen scalar, tuple, or `FrozenMapping` read from a `Violation`.
+        value: A frozen scalar, tuple, or `frozendict` read from a `Violation`.
     """
     match value:
-        case FrozenMapping():
-            return value.to_plain()
+        case frozendict():
+            return thaw(value)
         case tuple():
             return [_thaw(item) for item in value]
         case str():

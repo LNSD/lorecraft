@@ -31,7 +31,6 @@ from functools import wraps
 from types import FunctionType
 from typing import Protocol, Self, assert_never, cast, overload
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.corpus import CorpusName, ReservedCorpusDirectory, ReservedCorpusDirectoryRef
 from lorecraft.project.item import (
@@ -318,7 +317,7 @@ class _ItemPrimitives(_Reads[ItemRef, '_ItemPrimitives']):
     def link_targets(self) -> Mapping[NormalisedLinkPath, LinkTargetEntry]:
         """What the snapshot holds at each relative link's target; none for an item that is not UTF-8."""
         source = self.text()
-        return self._database.item_link_targets(source) if isinstance(source, ItemText) else FrozenMapping({})
+        return self._database.item_link_targets(source) if isinstance(source, ItemText) else frozendict({})
 
     @primitive
     def link_base(self) -> LinkBase | None:
@@ -366,8 +365,8 @@ class Database:
         self._model = model
         # `None` until the first link-target query, so the index is built only for a run that asks.
         self._scope_index: ScopeIndex | None = None
-        self._unreported_docs_refusals: FrozenMapping[RootRelativePath, RefusedRecord] | None = None
-        self._unreported_item_refusals: FrozenMapping[RootRelativePath, RefusedRead] | None = None
+        self._unreported_docs_refusals: frozendict[RootRelativePath, RefusedRecord] | None = None
+        self._unreported_item_refusals: frozendict[RootRelativePath, RefusedRead] | None = None
         # The unified family's caches, keyed by the common reference: the one implementation of every document and
         # skill or resource query.
         self._items: dict[ItemRef, ResolvedItem] = {}
@@ -782,7 +781,7 @@ class Database:
                 for path, refusal in unreported_refusals(self.refusals(), self._model).items()
                 if path.is_relative_to(DOCS_DIR)
             }
-            self._unreported_docs_refusals = FrozenMapping(refusals)
+            self._unreported_docs_refusals = frozendict(refusals)
         return self._unreported_docs_refusals
 
     def unreported_item_refusals(self) -> Mapping[RootRelativePath, RefusedRead]:
@@ -810,5 +809,5 @@ class Database:
                 for path, refusal in refusals.items()
                 if path in item_paths and isinstance(refusal, RefusedRead)
             }
-            self._unreported_item_refusals = FrozenMapping(refusals)
+            self._unreported_item_refusals = frozendict(refusals)
         return self._unreported_item_refusals

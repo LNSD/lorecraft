@@ -13,10 +13,8 @@ and opens the database on a scan of it instead.
 """
 
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from types import MappingProxyType
 from typing import ClassVar, Final, Protocol, Self
 
 import pytest
@@ -298,7 +296,7 @@ class OverHalfBudget(QueriedItemRule[BudgetFacts]):
     NAME: ClassVar[RuleName] = RuleName('over-half-budget')
     LEVEL: ClassVar[Level] = Level.WARN
     SINCE: ClassVar[Release] = Release('1.0.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType({ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET)})
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict({ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET)})
 
     spec: RootRelativePath
     token_count: int
@@ -336,7 +334,7 @@ class EmptyDocument(QueriedItemRule[TokenCount]):
     NAME: ClassVar[RuleName] = RuleName('empty-document')
     LEVEL: ClassVar[Level] = Level.ALLOW
     SINCE: ClassVar[Release] = Release('1.0.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType({ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET)})
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict({ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET)})
 
     def message(self) -> str:
         """Name the condition."""
@@ -371,7 +369,7 @@ class AnyTokens(QueriedItemRule[TokenCount]):
     NAME: ClassVar[RuleName] = RuleName('any-tokens')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('1.0.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType({ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET)})
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict({ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET)})
 
     token_count: int
 

@@ -156,7 +156,7 @@ def keyword_of(error: SchemaValidationError) -> Keyword:
     Args:
         error: One error from validating against a schema; its `validator` names the keyword.
     """
-    # The error's schema came from `FrozenMapping.to_plain()` and was checked against the meta-schema, but
+    # The error's schema came from `thaw` and was checked against the meta-schema, but
     # `jsonschema` types the value as `Any`, so it is read here as the `Plain` value it is.
     value: Plain = error.validator_value
     match error.validator:

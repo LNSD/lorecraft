@@ -8,7 +8,6 @@ reported. `diff` is its only producer.
 from enum import Enum
 from typing import assert_never
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import ROOT, RootRelativePath
 
 from .snapshot import (
@@ -31,7 +30,7 @@ class ChangeKind(Enum):
     DELETED = 'deleted'
 
 
-type ChangeSet = FrozenMapping[RootRelativePath, ChangeKind]
+type ChangeSet = frozendict[RootRelativePath, ChangeKind]
 """One batch: each changed path with how it differs, so a path has at most one change.
 
 A key is the root-relative path of any record but the root's: a listed entry, a listed directory, a file a followed
@@ -114,4 +113,4 @@ def diff(old: Snapshot, new: Snapshot) -> ChangeSet:
                     changes[path] = ChangeKind.MODIFIED
             case _:
                 assert_never(new_record)
-    return FrozenMapping(changes)
+    return frozendict(changes)

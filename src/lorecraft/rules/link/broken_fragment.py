@@ -1,8 +1,6 @@
 """`LC502`: a link to a heading of the same Markdown file names a heading the file does not have."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 from urllib.parse import unquote
 
@@ -124,7 +122,7 @@ class BrokenFragment(QueriedItemRule[BrokenFragmentFacts]):
     NAME: ClassVar[RuleName] = RuleName('broken-fragment')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: Always(),
             ItemType.SPEC: Always(),

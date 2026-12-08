@@ -1,7 +1,5 @@
 """The item gates each queried item rule declares."""
 
-from types import MappingProxyType
-
 import pytest
 
 from lorecraft import rules
@@ -64,7 +62,7 @@ class TestGates:
     def test_document_and_skill_rule_with_budget_part_uses_both_spec_gates(self) -> None:
         #: Given
         rule = TooManyTokens
-        expected = MappingProxyType(
+        expected = frozendict(
             {
                 ItemType.DOCUMENT: WhenSpec(SpecPart.BUDGET),
                 ItemType.SPEC: WhenSpec(SpecPart.BUDGET),
@@ -81,7 +79,7 @@ class TestGates:
     def test_markdown_rule_with_item_types_uses_spec_and_always_gates(self) -> None:
         #: Given
         rule = BrokenLink
-        expected = MappingProxyType(
+        expected = frozendict(
             {
                 ItemType.DOCUMENT: Always(),
                 ItemType.SPEC: Always(),

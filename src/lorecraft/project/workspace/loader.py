@@ -29,7 +29,7 @@ from typing import assert_never
 from pydantic import JsonValue
 
 from lorecraft.agents import SKILL_ENTRYPOINT, iter_agents
-from lorecraft.core.mapping import FrozenMapping
+from lorecraft.core.mapping import freeze, thaw
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.core.text import NonEmptyStr
 from lorecraft.project.aspect import (
@@ -407,7 +407,7 @@ def _load_corpus(
             ),
         )
 
-    return Corpus(corpus_spec=corpus_spec, namespaces=FrozenMapping(namespaces), filenames=frozenset(filenames))
+    return Corpus(corpus_spec=corpus_spec, namespaces=frozendict(namespaces), filenames=frozenset(filenames))
 
 
 def _sorted_paths(name_files: _NameFiles) -> tuple[RootRelativePath, ...]:
@@ -466,7 +466,7 @@ def _load_structure(
         document = None
     if isinstance(document, dict):
         structure_ref = SchemaRef(SchemaKind.STRUCTURE, identity)
-        schema_inputs[structure_ref] = RepositorySchemaInput(structure_ref, origin, FrozenMapping.from_plain(document))
+        schema_inputs[structure_ref] = RepositorySchemaInput(structure_ref, origin, freeze(document))
     # Parsing is the check, and it raises nothing: text that is not JSON in the structure dialect, a title pattern
     # that does not compile, a frontmatter schema that cannot be held and rules that are not usable each come back
     # as their failure record.
@@ -476,11 +476,11 @@ def _load_structure(
             if isinstance(frontmatter_document, dict):
                 frontmatter_ref = SchemaRef(SchemaKind.FRONTMATTER, identity)
                 schema_inputs[frontmatter_ref] = RepositorySchemaInput(
-                    frontmatter_ref, origin, FrozenMapping.from_plain(frontmatter_document)
+                    frontmatter_ref, origin, freeze(frontmatter_document)
                 )
                 parsed = replace(parsed, frontmatter_schema_ref=frontmatter_ref)
         if skills_floor_enabled and parsed.frontmatter is not None:
-            contradictions = agent_skills_schema_contradictions(parsed.frontmatter.schema.to_plain())
+            contradictions = agent_skills_schema_contradictions(thaw(parsed.frontmatter.schema))
             if contradictions:
                 return _record_failed_structure(
                     failures,

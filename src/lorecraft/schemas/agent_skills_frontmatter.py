@@ -57,7 +57,7 @@ from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import ErrorDetails, PydanticCustomError, core_schema
 
 from lorecraft.core.error import Error
-from lorecraft.core.mapping import FrozenMapping
+from lorecraft.core.mapping import JsonObject
 
 # The pydantic error types the value objects raise their rejections under, typed as literals because
 # `PydanticCustomError` takes only a literal string. `value_object_error_type` reads them back. `SkillName` raises a
@@ -734,7 +734,7 @@ class SkillFrontmatter(BaseModel):
     )
     """The environment the skill needs: the product it is meant for, the system packages it runs, or network
     access. Most skills need none, and leave it out."""
-    metadata: FrozenMapping[str, str] | None = Field(
+    metadata: Annotated[frozendict[str, str], JsonObject()] | None = Field(
         default=None, examples=[{'author': 'example-org', 'version': '1.0'}]
     )
     """Properties the specification does not define, for clients to read: string keys to string values, so a

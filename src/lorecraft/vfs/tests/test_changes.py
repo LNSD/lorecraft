@@ -10,7 +10,6 @@ from pathlib import PurePosixPath
 import pytest
 
 from lib.tree import from_tree
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import UnsignedInt
 from lorecraft.core.path import RootRelativePath
 
@@ -103,7 +102,7 @@ class TestDiff:
         #: Given
         old = from_tree({'docs': {'a.md': b'a'}})
         new = from_tree({'docs': {'a.md': b'a'}})
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)
@@ -116,7 +115,7 @@ class TestDiff:
         old = from_tree({'docs': {'a.md': b'a'}})
         # A distinct bytes object with the same content: a touch, or a save that wrote the same text.
         new = from_tree({'docs': {'a.md': bytes(bytearray(b'a'))}})
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)
@@ -128,7 +127,7 @@ class TestDiff:
         #: Given
         old = _docs_link('a.md', 'b.md')
         new = _docs_link('a.md', 'b.md')
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)
@@ -141,7 +140,7 @@ class TestDiff:
         records = {'docs': DirectoryRecord(listed=True)}
         old = _snapshot(records, scope=(ScanRoot(RootRelativePath.parse('docs'), depth=UnsignedInt(0)),))
         new = _snapshot(records, scope=(ScanRoot(RootRelativePath.parse('docs'), depth=UnsignedInt(1)),))
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)
@@ -153,7 +152,7 @@ class TestDiff:
         #: Given
         old = _snapshot({'docs': DirectoryRecord(listed=True)})
         new = _snapshot({'.': DirectoryRecord(listed=True), 'docs': DirectoryRecord(listed=True)})
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)
@@ -165,7 +164,7 @@ class TestDiff:
         #: Given
         old = _snapshot({'docs': DirectoryRecord(listed=True), 'docs/code': DirectoryRecord()})
         new = _snapshot({'docs': DirectoryRecord(listed=True), 'docs/code': DirectoryRecord(listed=True)})
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)
@@ -177,7 +176,7 @@ class TestDiff:
         #: Given
         old = _snapshot({'docs': DirectoryRecord(listed=True), 'docs/pipe': OtherRecord()})
         new = _snapshot({'docs': DirectoryRecord(listed=True), 'docs/pipe': OtherRecord()})
-        expected: ChangeSet = FrozenMapping({})
+        expected: ChangeSet = frozendict({})
 
         #: When
         changes = diff(old, new)

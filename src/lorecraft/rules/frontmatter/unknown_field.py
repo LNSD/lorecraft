@@ -1,8 +1,6 @@
 """`LC207`: a frontmatter holds a field its schema does not define."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 
 from lorecraft.core.path import RootRelativePath
@@ -98,7 +96,7 @@ class UnknownField(QueriedItemRule[tuple[SchemaProblems, ...]]):
     NAME: ClassVar[RuleName] = RuleName('unknown-field')
     LEVEL: ClassVar[Level] = Level.WARN
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.FRONTMATTER),
             ItemType.SPEC: WhenSpec(SpecPart.FRONTMATTER),

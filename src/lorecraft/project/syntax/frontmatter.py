@@ -32,7 +32,7 @@ counterpart for, and JSON names every key with a string.
 from dataclasses import dataclass
 from typing import Final, assert_never
 
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.yaml.problem import (
     ControlCharacterProblem,
@@ -93,7 +93,7 @@ class Frontmatter:
     decode to frontmatter at all, so no check ever meets a key a JSON Schema cannot name.
 
     Attributes:
-        data: The decoded mapping, frozen all the way down: every mapping in it is a `FrozenMapping`, every list a
+        data: The decoded mapping, frozen all the way down: every mapping in it is a `frozendict`, every list a
             tuple, and every scalar a string, an integer, a float, a boolean or `None`, which is what `json.loads`
             would build for the same data, frozen. So no check can write to it, at any depth, although the parse tree
             is shared by every check that reads the document.
@@ -103,7 +103,7 @@ class Frontmatter:
             the first, which is the line it points back at. The last occurrence's value is the one `data` holds.
     """
 
-    data: FrozenMapping[str, Frozen]
+    data: frozendict[str, Frozen]
     keys: tuple[FrontmatterKey, ...]
     repeats: tuple[RepeatedKey, ...] = ()
 
@@ -234,7 +234,7 @@ def _node_of(root: YamlValue | None) -> Frontmatter | NonMappingFrontmatter:
 
 
 def _to_frozen(value: YamlValue) -> Frozen:
-    """The frozen value a node decodes to: a `FrozenMapping`, a tuple or a scalar.
+    """The frozen value a node decodes to: a `frozendict`, a tuple or a scalar.
 
     Args:
         value: The node.
@@ -250,7 +250,7 @@ def _to_frozen(value: YamlValue) -> Frozen:
             assert_never(value)
 
 
-def _to_mapping(mapping: YamlMapping) -> FrozenMapping[str, Frozen]:
+def _to_mapping(mapping: YamlMapping) -> frozendict[str, Frozen]:
     """The mapping a node decodes to: a key written more than once holds the value of its last occurrence.
 
     Args:
@@ -259,7 +259,7 @@ def _to_mapping(mapping: YamlMapping) -> FrozenMapping[str, Frozen]:
     data: dict[str, Frozen] = {}
     for key, value in mapping.entries:
         data[key.name] = _to_frozen(value)
-    return FrozenMapping(data)
+    return frozendict(data)
 
 
 def _repeats_in(value: YamlValue) -> list[RepeatedKey]:

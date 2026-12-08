@@ -75,7 +75,7 @@ documents—using only declared spec names and listed corpus filenames (`FR-001`
 @dataclass(frozen=True, slots=True)
 class Corpus:
     corpus_spec: CorpusSpec
-    namespaces: FrozenMapping[AspectNamespace, CorpusNamespace]
+    namespaces: frozendict[AspectNamespace, CorpusNamespace]
     filenames: frozenset[AspectFilename]
 
     def document_base(self, filename: AspectFilename) -> DocumentRef | None: ...

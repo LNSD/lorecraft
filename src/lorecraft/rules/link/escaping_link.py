@@ -1,8 +1,6 @@
 """`LC504`: a relative link climbs above the bound of its link base."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 from urllib.parse import unquote
 
@@ -124,7 +122,7 @@ class EscapingLink(QueriedItemRule[tuple[tuple[Link, LinkBase], ...]]):
     NAME: ClassVar[RuleName] = RuleName('escaping-link')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType({item_type: Always() for item_type in ItemType})
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict({item_type: Always() for item_type in ItemType})
 
     spec: None = None
     url: str

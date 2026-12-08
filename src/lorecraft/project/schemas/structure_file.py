@@ -25,7 +25,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, WithJsonSchema, field_validator, model_validator
 
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen, JsonObject
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.jsonschema import DIALECT
 
@@ -230,9 +230,9 @@ class StructureFile(_StructureFileModel):
     # The field's JSON Schema is written out rather than rendered: pydantic would render a dict of JSON values as any
     # object, where an editor should check that the value is a JSON Schema describing an object. The value is held
     # frozen all the way down, so the model is hashable.
-    frontmatter: Annotated[FrozenMapping[str, Frozen] | None, WithJsonSchema(_frontmatter_json_schema())] = Field(
-        default=None, examples=[_code_frontmatter_example()]
-    )
+    frontmatter: Annotated[
+        Annotated[frozendict[str, Frozen], JsonObject()] | None, WithJsonSchema(_frontmatter_json_schema())
+    ] = Field(default=None, examples=[_code_frontmatter_example()])
     """The Draft 2020-12 JSON Schema a document's frontmatter must satisfy; no frontmatter rule when absent. Its root
     must state `"type": "object"`, and it may carry neither `$id` nor a `$schema` naming another dialect."""
     empty_sections: Literal['forbidden'] | None = None

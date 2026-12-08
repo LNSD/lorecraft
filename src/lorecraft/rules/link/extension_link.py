@@ -1,8 +1,6 @@
 """`LC505`: a document links to a document that extends it."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 from urllib.parse import unquote
 
@@ -114,7 +112,7 @@ class ExtensionLink(QueriedItemRule[ExtensionLinkFacts | NotExtensionDocument]):
     NAME: ClassVar[RuleName] = RuleName('extension-link')
     LEVEL: ClassVar[Level] = Level.WARN
     SINCE: ClassVar[Release] = Release('0.4.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.STRUCTURE),
             ItemType.SPEC: WhenSpec(SpecPart.STRUCTURE),

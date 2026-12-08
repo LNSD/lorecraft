@@ -7,7 +7,6 @@ from typing import cast
 import pytest
 
 from lib.primitives import StructurePrimitives
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import PathComponent
 from lorecraft.core.text import NonEmptyStr
 from lorecraft.project.aspect import AspectFilename
@@ -88,7 +87,7 @@ class TestParsedSkillFields:
         fields = parsed_skill_fields(primitives)
 
         #: Then
-        assert fields == FrozenMapping({SkillField.NAME: SkillName.parse('review')}), (
+        assert fields == frozendict({SkillField.NAME: SkillName.parse('review')}), (
             'skill fields are read when the descriptor includes the builtin floor schema'
         )
 
@@ -111,12 +110,10 @@ class TestFrontmatterSchemaProblems:
         reference = SchemaRef(kind, NonEmptyStr.parse(identity))
         schema: SchemaInput
         if builtin_origin:
-            schema = BuiltinSchemaInput(reference.kind, BuiltinOrigin(NonEmptyStr.parse(identity)), FrozenMapping({}))
+            schema = BuiltinSchemaInput(reference.kind, BuiltinOrigin(NonEmptyStr.parse(identity)), frozendict({}))
         else:
             # SAFETY: The test supplies an origin outside the closed runtime variants to exercise the query boundary.
-            schema = RepositorySchemaInput(
-                reference, cast(RepositoryOrigin, _UNHANDLED_SCHEMA_ORIGIN), FrozenMapping({})
-            )
+            schema = RepositorySchemaInput(reference, cast(RepositoryOrigin, _UNHANDLED_SCHEMA_ORIGIN), frozendict({}))
 
         class UnhandledSchemaPrimitives:
             def schema_input(self) -> SchemaInput:

@@ -10,7 +10,7 @@ from typing import Final
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
+from lorecraft.core.mapping import freeze
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import PathComponent, RootRelativePath
 
@@ -143,7 +143,7 @@ class TestStructureSpecParse:
             forbidden=(SectionName('Changelog'),),
             tokens=NonZeroUnsignedInt(5000),
             lines=None,
-            frontmatter=FrontmatterSchema(schema=FrozenMapping.from_plain({'type': 'object', 'required': ['name']})),
+            frontmatter=FrontmatterSchema(schema=freeze({'type': 'object', 'required': ['name']})),
         ), 'every field is read into its typed rule, and an entry without `words` has no cap'
 
     def test_parse_with_a_section_description_and_examples_carries_them_into_its_entry_in_order(self) -> None:
@@ -286,7 +286,7 @@ class TestStructureSpecParse:
         structure_spec = _parse_usable(schema)
 
         #: Then
-        assert structure_spec.frontmatter == FrontmatterSchema(schema=FrozenMapping.from_plain({'type': 'object'})), (
+        assert structure_spec.frontmatter == FrontmatterSchema(schema=freeze({'type': 'object'})), (
             'a frontmatter schema is a rule, so a file stating only it is usable'
         )
 
@@ -299,8 +299,8 @@ class TestStructureSpecParse:
 
         #: Then
         assert structure_spec.frontmatter is not None, 'the file states a frontmatter schema'
-        assert structure_spec.frontmatter.schema == FrozenMapping(
-            {'type': 'object', 'properties': FrozenMapping({'tags': FrozenMapping({'enum': (('a',),)})})}
+        assert structure_spec.frontmatter.schema == frozendict(
+            {'type': 'object', 'properties': frozendict({'tags': frozendict({'enum': (('a',),)})})}
         ), 'every object in the schema is a frozen mapping and every array a tuple, at any depth'
 
     def test_parse_with_a_frontmatter_schema_returns_a_hashable_structure_spec(self) -> None:

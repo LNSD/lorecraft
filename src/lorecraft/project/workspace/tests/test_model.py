@@ -11,7 +11,7 @@ from typing import Final
 import pytest
 
 from lorecraft.agents import AgentName
-from lorecraft.core.mapping import FrozenMapping
+from lorecraft.core.mapping import freeze
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.core.text import NonEmptyStr
@@ -159,7 +159,7 @@ def _spec_files(
         path = SPECS_DIR / PathComponent.parse(spec_filename(spec_name, SpecFileType.SPEC))
         frontmatter_schema: FrontmatterSchema | None = None
         if frontmatter:
-            frontmatter_schema = FrontmatterSchema(schema=FrozenMapping({'type': 'object'}))
+            frontmatter_schema = FrontmatterSchema(schema=frozendict({'type': 'object'}))
         structure_spec = StructureSpec(
             file=StructureSpecFile(path=path, name=spec_name),
             title=None,
@@ -198,13 +198,13 @@ def _code_corpus(corpus_spec: CorpusSpec, namespaces: tuple[_NamespaceEntry, ...
         corpus_spec: The spec of the `code` corpus.
         namespaces: The namespace specs narrowing it, each without its corpus.
     """
-    return Corpus(corpus_spec=corpus_spec, namespaces=FrozenMapping(dict(namespaces)), filenames=frozenset())
+    return Corpus(corpus_spec=corpus_spec, namespaces=frozendict(dict(namespaces)), filenames=frozenset())
 
 
 def _numbered_corpus() -> Corpus:
     """The corpus `adr`, with its corpus spec and the numbered namespace `0000`, and no document."""
     files, structure = _spec_files('adr-0000', frontmatter=True, structure=False)
-    namespaces = FrozenMapping({AspectNamespace.parse('0000'): CorpusNamespace(files=files, structure=structure)})
+    namespaces = frozendict({AspectNamespace.parse('0000'): CorpusNamespace(files=files, structure=structure)})
     return Corpus(corpus_spec=_corpus_spec('adr'), namespaces=namespaces, filenames=frozenset())
 
 
@@ -324,7 +324,7 @@ class TestGovernance:
     def test_frontmatter_schemas_with_a_placeholder_spec_alone_applies_its_schema(self) -> None:
         #: Given
         files, structure = _spec_files('adr-0000', frontmatter=True, structure=False)
-        namespaces = FrozenMapping({AspectNamespace.parse('0000'): CorpusNamespace(files=files, structure=structure)})
+        namespaces = frozendict({AspectNamespace.parse('0000'): CorpusNamespace(files=files, structure=structure)})
         corpus = Corpus(
             corpus_spec=CorpusSpec(name=CorpusSpecName(CorpusName.parse('adr')), files=(), structure=None),
             namespaces=namespaces,
@@ -486,7 +486,7 @@ class TestCorpus:
     def test_documents_of_a_corpus_returns_a_ref_in_it_per_filename(self) -> None:
         #: Given
         filenames = frozenset({AspectFilename.parse('logging'), AspectFilename.parse('python-typing')})
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         documents = corpus.documents
@@ -499,7 +499,7 @@ class TestCorpus:
     def test_document_base_with_a_missing_intermediate_name_returns_the_nearest_existing_ancestor(self) -> None:
         #: Given
         filenames = frozenset(AspectFilename.parse(name) for name in ('python', 'python-fn-unchecked', 'python-fn-x'))
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         base = corpus.document_base(AspectFilename.parse('python-fn-unchecked'))
@@ -510,7 +510,7 @@ class TestCorpus:
     def test_document_base_with_the_narrowest_of_two_ancestors_returns_it(self) -> None:
         #: Given
         filenames = frozenset(AspectFilename.parse(name) for name in ('python', 'python-fn', 'python-fn-names'))
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         base = corpus.document_base(AspectFilename.parse('python-fn-names'))
@@ -521,7 +521,7 @@ class TestCorpus:
     def test_document_base_with_no_ancestor_returns_none(self) -> None:
         #: Given
         filenames = frozenset(AspectFilename.parse(name) for name in ('python', 'pythonic', 'logging'))
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         base = corpus.document_base(AspectFilename.parse('pythonic'))
@@ -532,7 +532,7 @@ class TestCorpus:
     def test_document_base_chain_returns_all_declared_ancestors_broadest_first(self) -> None:
         #: Given
         filenames = frozenset(AspectFilename.parse(name) for name in ('python', 'python-fn', 'python-fn-names'))
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         chain = corpus.document_base_chain(AspectFilename.parse('python-fn-names'))
@@ -545,7 +545,7 @@ class TestCorpus:
     def test_document_base_chain_skips_a_missing_intermediate_name(self) -> None:
         #: Given
         filenames = frozenset(AspectFilename.parse(name) for name in ('python', 'python-fn-names'))
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         chain = corpus.document_base_chain(AspectFilename.parse('python-fn-names'))
@@ -558,7 +558,7 @@ class TestCorpus:
         filenames = frozenset(
             AspectFilename.parse(name) for name in ('python', 'python-fn', 'python-fn-names', 'python-errors')
         )
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         extensions = corpus.document_extensions(AspectFilename.parse('python'))
@@ -571,7 +571,7 @@ class TestCorpus:
     def test_documents_with_filenames_out_of_order_returns_them_sorted_by_filename(self) -> None:
         #: Given
         filenames = frozenset({AspectFilename.parse('python-typing'), AspectFilename.parse('logging')})
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         documents = corpus.documents
@@ -584,7 +584,7 @@ class TestCorpus:
     def test_corpus_built_from_one_filename_given_twice_holds_one_document(self) -> None:
         #: Given
         filenames = frozenset([AspectFilename.parse('logging'), AspectFilename.parse('logging')])
-        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=filenames)
+        corpus = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=filenames)
 
         #: When
         documents = corpus.documents
@@ -790,12 +790,12 @@ def two_corpora_model() -> WorkspaceModel:
     """Corpora `code` (two documents) and `feat` (one document)."""
     code = Corpus(
         corpus_spec=_corpus_spec('code'),
-        namespaces=FrozenMapping({}),
+        namespaces=frozendict({}),
         filenames=frozenset({AspectFilename.parse('logging'), AspectFilename.parse('python-typing')}),
     )
     feat = Corpus(
         corpus_spec=_corpus_spec('feat'),
-        namespaces=FrozenMapping({}),
+        namespaces=frozendict({}),
         filenames=frozenset({AspectFilename.parse('cli-check')}),
     )
     return WorkspaceModel(
@@ -830,7 +830,7 @@ def _model_of_corpora(*names: str) -> WorkspaceModel:
         names: The corpus names, such as `code` and `code_`.
     """
     corpora = [
-        Corpus(corpus_spec=_corpus_spec(name), namespaces=FrozenMapping({}), filenames=frozenset()) for name in names
+        Corpus(corpus_spec=_corpus_spec(name), namespaces=frozendict({}), filenames=frozenset()) for name in names
     ]
     return WorkspaceModel(
         corpus_values=frozenset(corpora),
@@ -954,7 +954,7 @@ class TestWorkspaceModel:
         assert model.corpus_values == frozenset({corpora[CODE], corpora[FEAT]}), (
             'the model stores each corpus value once without an order'
         )
-        assert corpora == FrozenMapping({CODE: corpora[CODE], FEAT: corpora[FEAT]}), (
+        assert corpora == frozendict({CODE: corpora[CODE], FEAT: corpora[FEAT]}), (
             'the lookup is keyed by each corpus value name'
         )
 
@@ -971,7 +971,7 @@ class TestWorkspaceModel:
 
     def test_corpus_values_with_the_same_name_raise_duplicate_corpus_name(self) -> None:
         #: Given
-        first = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=frozenset())
+        first = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=frozenset())
         second = replace(first, filenames=frozenset({AspectFilename.parse('python-typing')}))
 
         #: When
@@ -1021,7 +1021,7 @@ class TestWorkspaceModel:
         assert model.skill_location_values == frozenset({AUDIT, REVIEW, REVIEW_ALIAS}), (
             'the model stores each location once without an order'
         )
-        assert locations == FrozenMapping({location.ref: location for location in model.skill_location_values}), (
+        assert locations == frozendict({location.ref: location for location in model.skill_location_values}), (
             'the lookup is keyed by each location ref'
         )
 
@@ -1057,7 +1057,7 @@ class TestWorkspaceModel:
         locations = model.skill_locations
 
         #: Then
-        assert locations == FrozenMapping({AUDIT.ref: AUDIT}), 'replacement locations are indexed by their own refs'
+        assert locations == frozendict({AUDIT.ref: AUDIT}), 'replacement locations are indexed by their own refs'
 
     def test_outside_symlink_values_derive_the_lookup_by_path(self, skills_model: WorkspaceModel) -> None:
         #: Given
@@ -1072,7 +1072,7 @@ class TestWorkspaceModel:
         assert model.outside_symlink_values == frozenset({outside}), (
             'the model stores outside symlink values once without an order'
         )
-        assert symlinks == FrozenMapping({entry: outside}), 'the lookup is keyed by each symlink path'
+        assert symlinks == frozendict({entry: outside}), 'the lookup is keyed by each symlink path'
 
     def test_outside_symlinks_with_the_same_path_raise_duplicate_outside_symlink_path(self) -> None:
         #: Given
@@ -1143,7 +1143,7 @@ class TestWorkspaceModel:
         model = replace(skills_model, outside_symlink_values=frozenset({outside}))
 
         #: Then
-        assert model.outside_symlinks == FrozenMapping({entry: outside}), 'replacement symlinks use their own paths'
+        assert model.outside_symlinks == frozendict({entry: outside}), 'replacement symlinks use their own paths'
 
     def test_find_corpus_with_a_listed_name_returns_that_corpus(self, two_corpora_model: WorkspaceModel) -> None:
         #: Given
@@ -1262,7 +1262,7 @@ class TestWorkspaceModel:
         #: Given
         location = _regular_skill('.agents/skills/audit')
         origin = BuiltinOrigin(NonEmptyStr.parse('builtin:test-layer'))
-        schema_input = FrontmatterSchemaInput(origin, FrozenMapping.from_plain({'type': 'object'}))
+        schema_input = FrontmatterSchemaInput(origin, freeze({'type': 'object'}))
         layer = BuiltinSpecLayer(origin, frozenset({ItemType.SKILL_ENTRYPOINT}), schema_input)
         model = WorkspaceModel(
             corpus_values=frozenset(),
@@ -1307,7 +1307,7 @@ class TestWorkspaceModel:
         #: Given
         origin = BuiltinOrigin(NonEmptyStr.parse('builtin:test-layer'))
         reference = SchemaRef(SchemaKind.FRONTMATTER, origin.identity)
-        schema_input = FrontmatterSchemaInput(origin, FrozenMapping.from_plain({'type': 'object'}))
+        schema_input = FrontmatterSchemaInput(origin, freeze({'type': 'object'}))
         layer = BuiltinSpecLayer(
             origin,
             frozenset({ItemType.DOCUMENT}),
@@ -1332,7 +1332,7 @@ class TestWorkspaceModel:
         #: Given
         origin = BuiltinOrigin(NonEmptyStr.parse('builtin:test-layer'))
         reference = SchemaRef(SchemaKind.FRONTMATTER, origin.identity)
-        schema_input = FrontmatterSchemaInput(origin, FrozenMapping.from_plain({'type': 'object'}))
+        schema_input = FrontmatterSchemaInput(origin, freeze({'type': 'object'}))
         layer = BuiltinSpecLayer(
             origin,
             frozenset({ItemType.DOCUMENT}),
@@ -1352,11 +1352,11 @@ class TestWorkspaceModel:
         #: Given
         origin = BuiltinOrigin(NonEmptyStr.parse('builtin:test-layer'))
         reference = SchemaRef(SchemaKind.FRONTMATTER, origin.identity)
-        schema_input = FrontmatterSchemaInput(origin, FrozenMapping.from_plain({'type': 'object'}))
+        schema_input = FrontmatterSchemaInput(origin, freeze({'type': 'object'}))
         repository_input = RepositorySchemaInput(
             reference,
             RepositoryOrigin(RootRelativePath.parse('docs/test.json'), NonEmptyStr.parse('test')),
-            FrozenMapping.from_plain({'type': 'object'}),
+            freeze({'type': 'object'}),
         )
         layer = BuiltinSpecLayer(
             origin,
@@ -1701,10 +1701,10 @@ class TestSpecifications:
         #: Given
         code = Corpus(
             corpus_spec=_corpus_spec('code'),
-            namespaces=FrozenMapping(dict((_code_namespace('python'),))),
+            namespaces=frozendict(dict((_code_namespace('python'),))),
             filenames=frozenset(),
         )
-        feat = Corpus(corpus_spec=_corpus_spec('feat'), namespaces=FrozenMapping({}), filenames=frozenset())
+        feat = Corpus(corpus_spec=_corpus_spec('feat'), namespaces=frozendict({}), filenames=frozenset())
         model = WorkspaceModel(
             corpus_values=frozenset({feat, code}),
             skills_dirs=frozenset(),
@@ -1725,7 +1725,7 @@ class TestSpecifications:
         #: Given
         code = Corpus(
             corpus_spec=_corpus_spec('code'),
-            namespaces=FrozenMapping(dict((_code_namespace('python'), _code_namespace('python-typing')))),
+            namespaces=frozendict(dict((_code_namespace('python'), _code_namespace('python-typing')))),
             filenames=frozenset(),
         )
         model = WorkspaceModel(
@@ -1748,7 +1748,7 @@ class TestSpecifications:
         #: Given
         feat = Corpus(
             corpus_spec=_corpus_spec('feat'),
-            namespaces=FrozenMapping(
+            namespaces=frozendict(
                 {
                     AspectNamespace.parse('cli'): CorpusNamespace(
                         files=(SPECS_DIR / PathComponent.parse('feat-cli.spec.json'),), structure=None
@@ -1780,7 +1780,7 @@ class TestSpecifications:
         #: Given
         code = Corpus(
             corpus_spec=_corpus_spec('code'),
-            namespaces=FrozenMapping(
+            namespaces=frozendict(
                 dict(
                     (_code_namespace('python'), _code_namespace('python-typing'), _code_namespace('python-typing-deep'))
                 )
@@ -1807,7 +1807,7 @@ class TestSpecifications:
         #: Given
         code = Corpus(
             corpus_spec=_corpus_spec('code'),
-            namespaces=FrozenMapping(dict((_code_namespace('python'), _code_namespace('python-typing-deep')))),
+            namespaces=frozendict(dict((_code_namespace('python'), _code_namespace('python-typing-deep')))),
             filenames=frozenset(),
         )
         model = WorkspaceModel(
@@ -1830,7 +1830,7 @@ class TestSpecifications:
         #: Given
         code = Corpus(
             corpus_spec=_corpus_spec('code'),
-            namespaces=FrozenMapping(dict((_code_namespace('python'), _code_namespace('python-typing')))),
+            namespaces=frozendict(dict((_code_namespace('python'), _code_namespace('python-typing')))),
             filenames=frozenset(),
         )
         model = WorkspaceModel(
@@ -1849,7 +1849,7 @@ class TestSpecifications:
 
     def test_find_specification_base_of_a_corpus_specification_returns_none(self) -> None:
         #: Given
-        code = Corpus(corpus_spec=_corpus_spec('code'), namespaces=FrozenMapping({}), filenames=frozenset())
+        code = Corpus(corpus_spec=_corpus_spec('code'), namespaces=frozendict({}), filenames=frozenset())
         model = WorkspaceModel(
             corpus_values=frozenset({code}),
             skills_dirs=frozenset(),
@@ -1905,7 +1905,7 @@ class TestSpecifications:
     def test_specifications_lists_the_prose_of_the_skills_spec(self) -> None:
         #: Given
         skills = SkillsCorpus.from_corpus(
-            Corpus(corpus_spec=_corpus_spec('skills'), namespaces=FrozenMapping({}), filenames=frozenset())
+            Corpus(corpus_spec=_corpus_spec('skills'), namespaces=frozendict({}), filenames=frozenset())
         )
         model = WorkspaceModel(
             corpus_values=frozenset(),
@@ -1926,7 +1926,7 @@ class TestSpecifications:
         #: Given
         skills = SkillsCorpus(
             corpus_spec=_corpus_spec('skills'),
-            namespaces=FrozenMapping(
+            namespaces=frozendict(
                 {
                     AspectNamespace.parse('code'): CorpusNamespace(
                         files=(RootRelativePath.parse('docs/__meta__/skills-code.md'),),
@@ -2026,14 +2026,14 @@ class TestSpecifications:
         meta_spec = _corpus_spec('meta', structure=True)
         meta_corpus = Corpus(
             corpus_spec=meta_spec,
-            namespaces=FrozenMapping({}),
+            namespaces=frozendict({}),
             filenames=frozenset(),
         )
         ref = _spec_ref('feat-cli')
         builtin_reference = SchemaRef(SchemaKind.FRONTMATTER, NonEmptyStr.parse('builtin:spec-floor'))
         builtin_input = FrontmatterSchemaInput(
             BuiltinOrigin(builtin_reference.identity),
-            FrozenMapping({}),
+            frozendict({}),
         )
         layer = BuiltinSpecLayer(
             BuiltinOrigin(NonEmptyStr.parse('builtin:spec-layer')),
@@ -2074,7 +2074,7 @@ class TestSpecifications:
         namespace = _namespace_spec('meta-feat')
         meta_corpus = Corpus(
             corpus_spec=meta_spec,
-            namespaces=FrozenMapping(
+            namespaces=frozendict(
                 {namespace.name.namespace: CorpusNamespace(files=namespace.files, structure=namespace.structure)}
             ),
             filenames=frozenset(),
