@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from typing import Self
 
 from lorecraft.core.error import Error
-from lorecraft.core.mapping import FrozenMapping
 
 from .types import SchemaInput, SchemaRef
 
@@ -45,7 +44,7 @@ class SchemaRegistry:
         inputs: Unique schema inputs supplied by the loaded model, keyed by typed reference.
     """
 
-    inputs: FrozenMapping[SchemaRef, SchemaInput]
+    inputs: frozendict[SchemaRef, SchemaInput]
 
     @classmethod
     def from_inputs(cls, inputs: tuple[SchemaInput, ...]) -> Self:
@@ -56,7 +55,7 @@ class SchemaRegistry:
             if reference in by_reference:
                 raise DuplicateSchemaRefError(reference)
             by_reference[reference] = schema_input
-        return cls(FrozenMapping(by_reference))
+        return cls(frozendict(by_reference))
 
     def resolve(self, reference: SchemaRef) -> SchemaInput:
         """Return the input for `reference`, or raise when the loaded model has no such input."""

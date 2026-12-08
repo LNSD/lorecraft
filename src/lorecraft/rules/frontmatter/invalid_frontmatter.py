@@ -1,8 +1,6 @@
 """`LC210`: a frontmatter breaks a constraint its schema sets on the whole block."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 
 from lorecraft.core.path import RootRelativePath
@@ -101,7 +99,7 @@ class InvalidFrontmatter(QueriedItemRule[tuple[SchemaProblems, ...]]):
     NAME: ClassVar[RuleName] = RuleName('invalid-frontmatter')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.FRONTMATTER),
             ItemType.SPEC: WhenSpec(SpecPart.FRONTMATTER),

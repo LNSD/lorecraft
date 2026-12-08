@@ -1,8 +1,6 @@
 """`LC211`: a skill's `allowed-tools` is not a list of tool entries."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 
 from lorecraft.project.item import ItemType
@@ -76,7 +74,7 @@ class MalformedAllowedTools(QueriedItemRule[AllowedToolsField | None]):
     NAME: ClassVar[RuleName] = RuleName('malformed-allowed-tools')
     LEVEL: ClassVar[Level] = Level.WARN
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {ItemType.SKILL_ENTRYPOINT: WhenSpec(SpecPart.FRONTMATTER)}
     )
 

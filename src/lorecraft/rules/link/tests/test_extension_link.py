@@ -8,7 +8,6 @@ relative path. The document is `setup.md`, so its extensions are the files named
 import pytest
 
 from lib.primitives import StructurePrimitives
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.link_target import (
@@ -39,7 +38,7 @@ def _document(text: str, url: str, entry: LinkTargetEntry) -> FakeDocumentDataba
         entry: What the snapshot holds where the link leads.
     """
     return FakeDocumentDatabase(
-        text, corpus='guide', structure=STRUCTURE, link_targets=FrozenMapping({NormalisedLinkPath.parse(url): entry})
+        text, corpus='guide', structure=STRUCTURE, link_targets=frozendict({NormalisedLinkPath.parse(url): entry})
     )
 
 

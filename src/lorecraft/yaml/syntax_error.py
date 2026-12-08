@@ -14,9 +14,7 @@ import ast
 import logging
 import re
 import string
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import Final
 
 from lorecraft.core.lines import LineOffset, split_lines
@@ -27,7 +25,7 @@ from .tree import YamlPosition
 
 logger = logging.getLogger(__name__)
 
-_ESCAPE_HEX_DIGITS: Final[Mapping[str, int]] = MappingProxyType({'x': 2, 'u': 4, 'U': 8})
+_ESCAPE_HEX_DIGITS: Final[frozendict[str, int]] = frozendict({'x': 2, 'u': 4, 'U': 8})
 """How many hexadecimal digits the escapes `\\x`, `\\u` and `\\U` take after their letter."""
 
 _PROBLEM_TEMPLATES: Final[tuple[str, ...]] = (

@@ -11,7 +11,6 @@ from textwrap import dedent
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt, UnsignedInt
 
 from ..anchor import Anchor
@@ -63,7 +62,7 @@ class TestParseFrontmatter:
 
         #: Then
         assert frontmatter == Frontmatter(
-            data=FrozenMapping({'name': 'guide', 'type': 'rule'}),
+            data=frozendict({'name': 'guide', 'type': 'rule'}),
             keys=(
                 FrontmatterKey('name', LineNumber(NonZeroUnsignedInt(2))),
                 FrontmatterKey('type', LineNumber(NonZeroUnsignedInt(3))),

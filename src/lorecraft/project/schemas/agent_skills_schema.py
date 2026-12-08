@@ -7,15 +7,13 @@ shape. The messages are Lorecraft's own: the specification is fixed, so a reader
 words that do not change with pydantic's version.
 """
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, assert_never
 
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen, thaw
 from lorecraft.core.num import UnsignedInt
 from lorecraft.jsonschema import JsonType
 
@@ -49,7 +47,7 @@ class AgentSkillsFrontmatterSchema:
     `AGENT_SKILLS_FRONTMATTER_SCHEMA` is the one instance.
     """
 
-    def validate(self, data: FrozenMapping[str, Frozen]) -> tuple[FrontmatterProblem, ...]:
+    def validate(self, data: frozendict[str, Frozen]) -> tuple[FrontmatterProblem, ...]:
         """Hold one decoded frontmatter to the specification. Pure: raises nothing.
 
         Args:
@@ -62,7 +60,7 @@ class AgentSkillsFrontmatterSchema:
         # The model is strict, so it takes a mapping only as a `dict`: the frozen frontmatter is handed to it as
         # plain data, copied from the frozen value.
         try:
-            SkillFrontmatter.model_validate(data.to_plain())
+            SkillFrontmatter.model_validate(thaw(data))
         except ValidationError as exc:
             problems: list[FrontmatterProblem] = []
             for detail in exc.errors(include_url=False):
@@ -86,7 +84,7 @@ _SPECIFIED_FIELDS: Final[tuple[str, ...]] = known_fields(SkillFrontmatter.model_
 """The fields the specification defines, in the order it declares them."""
 
 
-def _field_guidance() -> Mapping[str, FieldGuidance]:
+def _field_guidance() -> frozendict[str, FieldGuidance]:
     """What the specification states about each of its fields, read from the JSON Schema the model renders.
 
     The model's descriptions are its attribute docstrings, wrapped at the source's line width, so each is unwrapped
@@ -99,10 +97,10 @@ def _field_guidance() -> Mapping[str, FieldGuidance]:
         if stated.description is not None:
             stated = replace(stated, description=' '.join(stated.description.split()))
         guidance[field] = stated
-    return MappingProxyType(guidance)
+    return frozendict(guidance)
 
 
-_FIELD_GUIDANCE: Final[Mapping[str, FieldGuidance]] = _field_guidance()
+_FIELD_GUIDANCE: Final[frozendict[str, FieldGuidance]] = _field_guidance()
 """What the specification states about each field, by the name the frontmatter writes it under."""
 
 

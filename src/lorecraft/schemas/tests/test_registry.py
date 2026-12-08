@@ -2,7 +2,7 @@
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
+from lorecraft.core.mapping import freeze
 from lorecraft.core.path import RootRelativePath
 from lorecraft.core.text import NonEmptyStr
 from lorecraft.schemas import (
@@ -23,7 +23,7 @@ def _repository_schema(identity: str, kind: SchemaKind = SchemaKind.STRUCTURE) -
     return RepositorySchemaInput(
         reference=SchemaRef(kind, NonEmptyStr.parse(identity)),
         origin=RepositoryOrigin(RootRelativePath.parse(f'docs/{identity}.yaml'), NonEmptyStr.parse('global')),
-        document=FrozenMapping.from_plain({'type': 'object'}),
+        document=freeze({'type': 'object'}),
     )
 
 
@@ -38,7 +38,7 @@ class TestSchemaRegistry:
 
         #: Then
         assert resolved is schema_input, 'resolution returns the loaded immutable input'
-        assert registry.inputs == FrozenMapping({schema_input.reference: schema_input}), (
+        assert registry.inputs == frozendict({schema_input.reference: schema_input}), (
             'registry inputs are keyed by their typed references'
         )
 
@@ -70,7 +70,7 @@ class TestSchemaRegistry:
         #: Given
         identity = 'agent-skills'
         origin = BuiltinOrigin(NonEmptyStr.parse(identity))
-        document = FrozenMapping.from_plain({'type': 'object'})
+        document = freeze({'type': 'object'})
 
         #: When
         schema_input = BuiltinSchemaInput(
@@ -86,7 +86,7 @@ class TestSchemaRegistry:
         #: Given
         kind = SchemaKind.STRUCTURE
         origin = BuiltinOrigin(NonEmptyStr.parse('agent-skills'))
-        document = FrozenMapping.from_plain({'type': 'object'})
+        document = freeze({'type': 'object'})
 
         #: When
         schema_input = BuiltinSchemaInput(kind=kind, origin=origin, document=document)

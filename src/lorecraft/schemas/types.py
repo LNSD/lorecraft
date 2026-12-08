@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen
 from lorecraft.core.path import RootRelativePath
 from lorecraft.core.text import NonEmptyStr
 
@@ -67,7 +67,7 @@ class RepositorySchemaInput:
 
     reference: SchemaRef
     origin: RepositoryOrigin
-    document: FrozenMapping[str, Frozen]
+    document: frozendict[str, Frozen]
 
     @property
     def kind(self) -> SchemaKind:
@@ -87,7 +87,7 @@ class BuiltinSchemaInput:
 
     kind: SchemaKind
     origin: BuiltinOrigin
-    document: FrozenMapping[str, Frozen]
+    document: frozendict[str, Frozen]
 
     @property
     def reference(self) -> SchemaRef:
@@ -100,7 +100,7 @@ class FrontmatterSchemaInput:
     """A builtin schema input whose kind is fixed to frontmatter."""
 
     origin: BuiltinOrigin
-    document: FrozenMapping[str, Frozen]
+    document: frozendict[str, Frozen]
 
     @property
     def kind(self) -> SchemaKind:

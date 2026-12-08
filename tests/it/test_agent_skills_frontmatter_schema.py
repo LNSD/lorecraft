@@ -14,6 +14,7 @@ from typing import Final
 import pytest
 from jsonschema import Draft202012Validator
 
+from lorecraft.core.mapping import thaw
 from lorecraft.project.schemas import AGENT_SKILLS_FRONTMATTER_SCHEMA
 from lorecraft.project.syntax import Frontmatter, parse_frontmatter
 
@@ -67,7 +68,7 @@ class TestAgentSkillsFrontmatterSchema:
             f'every skill opens with a mapping: {frontmatters}'
         )
         # `jsonschema` reads a mapping only as a `dict`, so each frozen frontmatter is handed to it as plain data.
-        data = {name: node.data.to_plain() for name, node in frontmatters.items() if isinstance(node, Frontmatter)}
+        data = {name: thaw(node.data) for name, node in frontmatters.items() if isinstance(node, Frontmatter)}
 
         #: When
         schema_errors = {

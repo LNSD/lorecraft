@@ -10,7 +10,6 @@ answers for the same tree.
 import os
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path, PurePosixPath
-from types import MappingProxyType
 from typing import Final, assert_never
 
 import pytest
@@ -99,7 +98,7 @@ FOLLOWING_SCOPE: Final[tuple[ScanRoot, ...]] = (
 
 # The parity tree: every kind of entry the scan records, inside SNAPSHOT_SCOPE. Links stay inside the scope,
 # since a chain that leaves it is unknown to a snapshot by design. `docs/code/sub` sits beyond the depth.
-PARITY_FILES: Final[Mapping[str, bytes]] = MappingProxyType(
+PARITY_FILES: Final[Mapping[str, bytes]] = frozendict(
     {
         'docs/glossary.md': b'# Glossary\n',
         'docs/latin.md': b'caf\xe9\n',
@@ -109,7 +108,7 @@ PARITY_FILES: Final[Mapping[str, bytes]] = MappingProxyType(
         '.agents/skills/alpha/SKILL.md': b'---\nname: alpha\n---\n',
     }
 )
-PARITY_LINKS: Final[Mapping[str, str]] = MappingProxyType(
+PARITY_LINKS: Final[Mapping[str, str]] = frozendict(
     {
         'docs/code/linked.md': 'a.md',
         'docs/code-link': 'code',
@@ -121,7 +120,7 @@ PARITY_LINKS: Final[Mapping[str, str]] = MappingProxyType(
     }
 )
 # Links whose target is absolute and under the root; the fixture joins each root-relative target to the root.
-PARITY_ABSOLUTE_LINKS: Final[Mapping[str, str]] = MappingProxyType(
+PARITY_ABSOLUTE_LINKS: Final[Mapping[str, str]] = frozendict(
     {
         'docs/absolute': 'docs/code',
     }
@@ -129,7 +128,7 @@ PARITY_ABSOLUTE_LINKS: Final[Mapping[str, str]] = MappingProxyType(
 PARITY_FIFO: Final[str] = 'docs/code/pipe'
 
 # What the snapshot of the parity tree records; the completeness test pins it, so the parity tests cover it.
-PARITY_ENTRIES: Final[Mapping[str, EntryKind]] = MappingProxyType(
+PARITY_ENTRIES: Final[Mapping[str, EntryKind]] = frozendict(
     {
         '.agents/skills': EntryKind.DIRECTORY,
         '.agents/skills/alpha': EntryKind.DIRECTORY,

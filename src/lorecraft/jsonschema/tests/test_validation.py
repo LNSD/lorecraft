@@ -5,7 +5,7 @@ from collections.abc import Callable, Mapping
 import pytest
 from jsonschema import Draft202012Validator
 
-from lorecraft.core.mapping import FrozenMapping, Plain
+from lorecraft.core.mapping import Plain, freeze
 
 from .. import (
     AdditionalProperties,
@@ -119,10 +119,10 @@ class TestValidate:
         prefs_instance['theme'] = 'light'
 
         #: Then
-        assert violation.instance == FrozenMapping.from_plain({'prefs': {'theme': 'dark'}}), (
+        assert violation.instance == freeze({'prefs': {'theme': 'dark'}}), (
             'the violation owns a frozen copy of its instance'
         )
-        assert violation.schema == FrozenMapping.from_plain(
+        assert violation.schema == freeze(
             {'type': 'object', 'required': ['name'], 'properties': {'prefs': {'x': 1}}}
         ), 'the violation owns a frozen copy of its schema'
 

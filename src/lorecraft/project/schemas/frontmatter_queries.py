@@ -4,7 +4,6 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from lorecraft.core.error import Error
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import PathComponent
 from lorecraft.project.aspect import AspectFilename
 from lorecraft.project.item import (
@@ -86,7 +85,7 @@ def parsed_skill_fields(primitives: ItemPrimitives) -> SkillFields:
     """The independently parsed fields of a skill with a frontmatter schema; empty otherwise."""
     descriptor = primitives.descriptor()
     if _skill_entrypoint_origin(descriptor) is None or not descriptor.frontmatter_schema_refs:
-        return FrozenMapping({})
+        return frozendict({})
     return parse_skill_fields(primitives.query(item_frontmatter))
 
 

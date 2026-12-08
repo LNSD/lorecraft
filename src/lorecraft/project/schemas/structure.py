@@ -79,7 +79,7 @@ from typing import NewType, Self, assert_never
 from pydantic import ValidationError
 
 from lorecraft.core.error import Unreachable
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.syntax import SectionHeading
@@ -445,7 +445,7 @@ def _title_checks(title: StructureFileTitle | None) -> TitleChecks | InvalidTitl
 
 
 def _frontmatter_schema(
-    schema: FrozenMapping[str, Frozen] | None,
+    schema: frozendict[str, Frozen] | None,
 ) -> FrontmatterSchema | FrontmatterSchemaFailure | None:
     """The frontmatter schema a file's `frontmatter` key states, or None when the file states none.
 

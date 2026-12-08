@@ -1,8 +1,6 @@
 """`LC309`: a document's title does not match the pattern its structure file holds it to."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self
 
 from lorecraft.core.path import RootRelativePath
@@ -72,7 +70,7 @@ class InvalidTitle(QueriedItemRule[TitleFacts]):
     NAME: ClassVar[RuleName] = RuleName('invalid-title')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.STRUCTURE),
             ItemType.SPEC: WhenSpec(SpecPart.STRUCTURE),

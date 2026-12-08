@@ -1,8 +1,6 @@
 """`LC201`: a document or a skill does not open with a frontmatter block."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 
 from lorecraft.core.path import RootRelativePath
@@ -87,7 +85,7 @@ class MissingFrontmatter(QueriedItemRule[FrontmatterFacts]):
     NAME: ClassVar[RuleName] = RuleName('missing-frontmatter')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.FRONTMATTER),
             ItemType.SPEC: WhenSpec(SpecPart.FRONTMATTER),

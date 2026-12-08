@@ -2,7 +2,6 @@
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.text import NonEmptyStr
 from lorecraft.schemas import BuiltinOrigin, FrontmatterSchemaInput, SchemaKind, SchemaRef
 from lorecraft.schemas.builtin import (
@@ -15,7 +14,7 @@ from lorecraft.schemas.builtin import (
 class TestBuiltinSchemaInput:
     def test_frontmatter_schema_input_has_a_fixed_frontmatter_kind(self) -> None:
         #: Given
-        schema_input = FrontmatterSchemaInput(BuiltinOrigin(NonEmptyStr.parse('builtin:test')), FrozenMapping({}))
+        schema_input = FrontmatterSchemaInput(BuiltinOrigin(NonEmptyStr.parse('builtin:test')), frozendict({}))
 
         #: When
         reference = schema_input.reference

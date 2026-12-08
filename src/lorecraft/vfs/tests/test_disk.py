@@ -10,7 +10,6 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import RootRelativePath
 
 from ..disk import ChangedSnapshotEntryError, SnapshotRecorder, disk_location
@@ -73,7 +72,7 @@ class TestSnapshotRecorder:
         recorder.record(path, record)
 
         #: Then
-        assert recorder.to_records() == FrozenMapping({_path('docs/a.md'): FileRecord(b'a')}), (
+        assert recorder.to_records() == frozendict({_path('docs/a.md'): FileRecord(b'a')}), (
             'the first record of a path is kept as found'
         )
 
@@ -91,9 +90,9 @@ class TestSnapshotRecorder:
         recorder.record(path, record)
 
         #: Then
-        assert recorder.to_records() == FrozenMapping(
-            {_path('skills/tmp'): DirectoryRecord(listed=True, climbed=True)}
-        ), 'each directory record says one way the scan reached it, so the merge keeps both'
+        assert recorder.to_records() == frozendict({_path('skills/tmp'): DirectoryRecord(listed=True, climbed=True)}), (
+            'each directory record says one way the scan reached it, so the merge keeps both'
+        )
 
     def test_record_with_a_directory_entry_after_its_listing_keeps_it_listed(self) -> None:
         #: Given
@@ -110,7 +109,7 @@ class TestSnapshotRecorder:
         recorder.record(path, record)
 
         #: Then
-        assert recorder.to_records() == FrozenMapping({_path('docs'): DirectoryRecord(listed=True)}), (
+        assert recorder.to_records() == frozendict({_path('docs'): DirectoryRecord(listed=True)}), (
             'a flag once set stays set, whatever order the scan reaches the directory in'
         )
 
@@ -128,7 +127,7 @@ class TestSnapshotRecorder:
         recorder.record(path, record)
 
         #: Then
-        assert recorder.to_records() == FrozenMapping({_path('docs/a.md'): FileRecord(b'second')}), (
+        assert recorder.to_records() == frozendict({_path('docs/a.md'): FileRecord(b'second')}), (
             'a file that changed between two reads keeps its last bytes, and the scan goes on'
         )
 
@@ -146,7 +145,7 @@ class TestSnapshotRecorder:
         recorder.record(path, record)
 
         #: Then
-        assert recorder.to_records() == FrozenMapping({_path('skills/x'): SymlinkRecord(_target('b'))}), (
+        assert recorder.to_records() == frozendict({_path('skills/x'): SymlinkRecord(_target('b'))}), (
             'a link retargeted between two reads keeps its last target, and the scan goes on'
         )
 
@@ -213,7 +212,7 @@ class TestSnapshotRecorder:
         recorder.record(path, record)
 
         #: Then
-        assert recorder.to_records() == FrozenMapping(
+        assert recorder.to_records() == frozendict(
             {_path('docs/a/b.md'): FileRecord(b'b'), _path('docs/a'): DirectoryRecord(listed=True)}
         ), 'a directory may hold what the scan recorded before it listed the directory'
 

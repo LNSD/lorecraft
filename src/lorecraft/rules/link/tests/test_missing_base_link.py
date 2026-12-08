@@ -7,7 +7,6 @@ normalised relative path. The document is `setup-extra.md`, so its base is `setu
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.link_target import FileTarget, LinkTarget, LinkTargetEntry
@@ -40,7 +39,7 @@ def _document(
         structure=STRUCTURE,
         filename='setup-extra',
         siblings=siblings,
-        link_targets=FrozenMapping(entries),
+        link_targets=frozendict(entries),
     )
 
 

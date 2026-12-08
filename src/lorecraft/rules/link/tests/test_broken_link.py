@@ -11,7 +11,6 @@ from typing import Final
 
 import pytest
 
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.num import NonZeroUnsignedInt
 from lorecraft.core.path import RootRelativePath
 from lorecraft.project.link_target import (
@@ -46,7 +45,7 @@ DOCUMENT_DIRECTORY: Final[DocumentDirectory] = DocumentDirectory(DEFAULT_DOCUMEN
 
 def _targets(
     base: SkillRoot | DocumentDirectory, path: str, build_target: Callable[[RootRelativePath], LinkTargetEntry]
-) -> FrozenMapping[NormalisedLinkPath, LinkTargetEntry]:
+) -> frozendict[NormalisedLinkPath, LinkTargetEntry]:
     """The link target of one relative path, held under its normalised destination.
 
     Args:
@@ -55,7 +54,7 @@ def _targets(
         build_target: The constructor for the valid target or distinct error outcome.
     """
     target_path = base.directory / RootRelativePath.parse(path)
-    return FrozenMapping({NormalisedLinkPath.parse(path): build_target(target_path)})
+    return frozendict({NormalisedLinkPath.parse(path): build_target(target_path)})
 
 
 @pytest.mark.unit
@@ -110,7 +109,7 @@ class TestBrokenLink:
         #: Given
         subject = FakeSkillResourceDatabase(
             '# Guide\n\nSee [up](../SKILL.md).\n',
-            link_targets=FrozenMapping({NormalisedLinkPath.parse('../SKILL.md'): LinkTargetFailure(EscapingTarget())}),
+            link_targets=frozendict({NormalisedLinkPath.parse('../SKILL.md'): LinkTargetFailure(EscapingTarget())}),
         )
 
         #: When

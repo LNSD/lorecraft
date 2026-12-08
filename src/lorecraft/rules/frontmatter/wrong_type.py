@@ -1,8 +1,6 @@
 """`LC208`: a frontmatter field's value is of a type its schema does not accept."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import ClassVar, Final, Self, assert_never
 
 from lorecraft.core.path import RootRelativePath
@@ -102,7 +100,7 @@ class WrongType(QueriedItemRule[tuple[SchemaProblems, ...]]):
     NAME: ClassVar[RuleName] = RuleName('wrong-type')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: WhenSpec(SpecPart.FRONTMATTER),
             ItemType.SPEC: WhenSpec(SpecPart.FRONTMATTER),

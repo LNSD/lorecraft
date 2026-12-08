@@ -200,7 +200,7 @@ the next, and the reviewed snapshot fails on CI alone.
 
 ```python
 # ✅ Good — a dumb terminal 80 columns wide draws the same help on every machine
-PLAIN_TERMINAL: Final[Mapping[str, str | None]] = MappingProxyType({'TERM': 'dumb', 'COLUMNS': '80'})
+PLAIN_TERMINAL: Final[frozendict[str, str | None]] = frozendict({'TERM': 'dumb', 'COLUMNS': '80'})
 runner = CliRunner()
 
 

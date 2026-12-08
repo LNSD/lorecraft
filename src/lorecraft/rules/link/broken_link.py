@@ -1,8 +1,6 @@
 """`LC503`: a relative link names nothing the repository holds where it is read from."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import ClassVar, Self, assert_never
 from urllib.parse import unquote
 
@@ -157,7 +155,7 @@ class BrokenLink(QueriedItemRule[tuple[BrokenTarget, ...]]):
     NAME: ClassVar[RuleName] = RuleName('broken-link')
     LEVEL: ClassVar[Level] = Level.DENY
     SINCE: ClassVar[Release] = Release('0.3.0')
-    APPLIES_TO: ClassVar[Mapping[ItemType, Gate]] = MappingProxyType(
+    APPLIES_TO: ClassVar[frozendict[ItemType, Gate]] = frozendict(
         {
             ItemType.DOCUMENT: Always(),
             ItemType.SPEC: Always(),

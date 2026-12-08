@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from lorecraft.core.error import Error
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen
 from lorecraft.project.syntax import Frontmatter, FrontmatterNode
 from lorecraft.schemas.agent_skills_frontmatter import SkillCompatibility, SkillDescription, SkillLicense, SkillName
 
@@ -95,11 +95,11 @@ class AllowedTools:
 
 
 type SkillFieldValue = (
-    SkillName | SkillDescription | SkillLicense | SkillCompatibility | FrozenMapping[str, str] | AllowedTools
+    SkillName | SkillDescription | SkillLicense | SkillCompatibility | frozendict[str, str] | AllowedTools
 )
 """What one field holds once parsed; each field has its own type."""
 
-type SkillFields = FrozenMapping[SkillField, SkillFieldValue]
+type SkillFields = frozendict[SkillField, SkillFieldValue]
 """The fields of one frontmatter that parsed, by the field; one that is absent or rejected has no entry."""
 
 
@@ -111,7 +111,7 @@ def parse_skill_fields(frontmatter: FrontmatterNode) -> SkillFields:
             mapping holds no field.
     """
     if not isinstance(frontmatter, Frontmatter):
-        return FrozenMapping({})
+        return frozendict({})
     data = frontmatter.data
     fields: dict[SkillField, SkillFieldValue] = {}
 
@@ -133,7 +133,7 @@ def parse_skill_fields(frontmatter: FrontmatterNode) -> SkillFields:
     allowed_tools = data.get(SkillField.ALLOWED_TOOLS)
     if isinstance(allowed_tools, str):
         fields[SkillField.ALLOWED_TOOLS] = parse_allowed_tools(allowed_tools)
-    return FrozenMapping(fields)
+    return frozendict(fields)
 
 
 def parse_allowed_tools(text: str) -> AllowedTools:
@@ -169,20 +169,20 @@ def _keep(
         return
 
 
-def _string_mapping(value: Frozen) -> FrozenMapping[str, str] | None:
+def _string_mapping(value: Frozen) -> frozendict[str, str] | None:
     """The mapping when every key and value is a string, as the specification asks of `metadata`; else `None`.
 
     Args:
         value: The frozen frontmatter value of the field.
     """
-    if not isinstance(value, FrozenMapping):
+    if not isinstance(value, frozendict):
         return None
     strings: dict[str, str] = {}
     for key, item in value.items():
         if not isinstance(item, str):
             return None
         strings[key] = item
-    return FrozenMapping(strings)
+    return frozendict(strings)
 
 
 def _split_entries(value: str) -> tuple[str, ...]:

@@ -16,7 +16,6 @@ from dataclasses import replace
 from typing import Any, Final, Protocol, cast, overload
 
 from lib.primitives import StructurePrimitives
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.core.text import NonEmptyStr
 from lorecraft.project.aspect import (
@@ -247,7 +246,7 @@ def _decode_structure(spec_name: SpecName, structure: str) -> StructureSpec:
     return spec
 
 
-def _schema_inputs(governance: Governance) -> FrozenMapping[SchemaRef, SchemaInput]:
+def _schema_inputs(governance: Governance) -> frozendict[SchemaRef, SchemaInput]:
     """The registry inputs for the governing frontmatter schemas in this fake workspace."""
     inputs: dict[SchemaRef, SchemaInput] = {}
     for reference, schema in zip(
@@ -256,7 +255,7 @@ def _schema_inputs(governance: Governance) -> FrozenMapping[SchemaRef, SchemaInp
         inputs[reference] = RepositorySchemaInput(
             reference, RepositoryOrigin(schema.spec, NonEmptyStr.parse('test')), schema.schema.schema
         )
-    return FrozenMapping(inputs)
+    return frozendict(inputs)
 
 
 def structure_spec(spec_name: str, text: str) -> StructureSpec:
@@ -292,7 +291,7 @@ class FakeDocumentDatabase:
         structure: str,
         namespaces: tuple[NamespaceSpec, ...] = (),
         filename: str | None = None,
-        link_targets: Mapping[NormalisedLinkPath, LinkTargetEntry] = FrozenMapping({}),
+        link_targets: Mapping[NormalisedLinkPath, LinkTargetEntry] = frozendict({}),
         siblings: tuple[str, ...] = (),
         document_links: tuple[DocumentLink, ...] = (),
     ) -> None:
@@ -335,7 +334,7 @@ class FakeDocumentDatabase:
                 raise ValueError(f'the namespace spec {namespace.name} does not govern {spec_name.corpus}/{document}')
             corpus_namespaces[namespace.name.namespace] = CorpusNamespace(namespace.files, namespace.structure)
         filenames = frozenset({document, *(AspectFilename.parse(sibling) for sibling in siblings)})
-        self._corpus = Corpus(corpus_spec, FrozenMapping(corpus_namespaces), filenames)
+        self._corpus = Corpus(corpus_spec, frozendict(corpus_namespaces), filenames)
         self._governance = Governance(self._corpus, document)
         self._ref = DocumentRef(corpus=spec_name.corpus, filename=document)
 
@@ -481,7 +480,7 @@ class FakeSkillResourceDatabase:
         text: str,
         *,
         skill_directory: RootRelativePath = DEFAULT_SKILL_DIRECTORY,
-        link_targets: Mapping[NormalisedLinkPath, LinkTargetEntry] = FrozenMapping({}),
+        link_targets: Mapping[NormalisedLinkPath, LinkTargetEntry] = frozendict({}),
     ) -> None:
         """Hold the resource's text, its skill's directory and what the snapshot holds at each link target.
 
@@ -512,7 +511,7 @@ class FakeDocumentMarkdownDatabase:
         text: str,
         *,
         directory: RootRelativePath = DEFAULT_DOCUMENT_DIRECTORY,
-        link_targets: Mapping[NormalisedLinkPath, LinkTargetEntry] = FrozenMapping({}),
+        link_targets: Mapping[NormalisedLinkPath, LinkTargetEntry] = frozendict({}),
     ) -> None:
         """Hold the document's text, its directory and what the snapshot holds at each link target.
 

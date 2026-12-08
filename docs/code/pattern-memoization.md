@@ -16,7 +16,7 @@ answer three questions at the spot:
    a file's contents, the clock or the environment. Reading a file is a hidden input: a cache keyed on its path
    returns stale content once the file changes, which a watch mode guarantees it will.
 2. **Is the returned value safe to share?** Every caller receives the same object. Return an immutable value (a
-   frozen dataclass, a tuple, a `frozenset`, a `MappingProxyType`), never a `dict` or `list` a caller can
+   frozen dataclass, a tuple, a `frozenset`, a `frozendict`), never a `dict` or `list` a caller can
    mutate for everyone else.
 3. **Who owns the lifetime?** `functools.lru_cache` and `functools.cache` hold every argument and result until
    evicted or cleared. Bound them with `maxsize` unless the key space is small and closed. A cache on a method

@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from lorecraft.agents import AgentName
-from lorecraft.core.mapping import FrozenMapping
 from lorecraft.core.path import PathComponent, RootRelativePath
 from lorecraft.project.aspect import AspectFilename, AspectNamespace
 from lorecraft.project.corpus import CorpusName
@@ -34,7 +33,7 @@ def _code_model() -> WorkspaceModel:
     )
     corpus = Corpus(
         corpus_spec=corpus_spec,
-        namespaces=FrozenMapping({AspectNamespace.parse('python'): python}),
+        namespaces=frozendict({AspectNamespace.parse('python'): python}),
         filenames=frozenset(
             {AspectFilename.parse('logging'), AspectFilename.parse('python'), AspectFilename.parse('python-typing')}
         ),
@@ -133,7 +132,7 @@ def _governed_skills_model() -> WorkspaceModel:
     skills = CorpusName.parse('skills')
     corpus = SkillsCorpus(
         corpus_spec=CorpusSpec(name=CorpusSpecName(skills), files=(_path('docs/__meta__/skills.md'),), structure=None),
-        namespaces=FrozenMapping(
+        namespaces=frozendict(
             {
                 AspectNamespace.parse('code'): CorpusNamespace(
                     files=(_path('docs/__meta__/skills-code.md'),), structure=None

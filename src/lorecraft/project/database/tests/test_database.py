@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from lib.tree import from_tree
-from lorecraft.core.mapping import Frozen, FrozenMapping
+from lorecraft.core.mapping import Frozen, freeze
 from lorecraft.core.path import RootRelativePath
 from lorecraft.core.text import NonEmptyStr
 from lorecraft.project.corpus import CorpusName, ReservedCorpusDirectory, ReservedCorpusDirectoryRef
@@ -260,12 +260,12 @@ def _reads_unreadable_item(primitives: ItemPrimitives) -> tuple[Heading, ...]:
         return ()
 
 
-def _schema_document(primitives: SchemaPrimitives) -> FrozenMapping[str, Frozen]:
+def _schema_document(primitives: SchemaPrimitives) -> frozendict[str, Frozen]:
     """Read the immutable document held by one schema subject."""
     return primitives.schema_input().document
 
 
-def _reads_schema(primitives: ItemPrimitives) -> FrozenMapping[str, Frozen]:
+def _reads_schema(primitives: ItemPrimitives) -> frozendict[str, Frozen]:
     """Read one schema through the database's typed subject query."""
     return primitives.query_at(SCHEMA, _schema_document)
 
@@ -312,7 +312,7 @@ class TestReads:
         schema_input = RepositorySchemaInput(
             SCHEMA,
             RepositoryOrigin(RootRelativePath.parse('docs/test.json'), NonEmptyStr.parse('test')),
-            FrozenMapping.from_plain({'type': 'object'}),
+            freeze({'type': 'object'}),
         )
         database._model = replace(database.model(), repository_schema_inputs=(schema_input,))
 
@@ -333,7 +333,7 @@ class TestReads:
         schema_input = RepositorySchemaInput(
             SCHEMA,
             RepositoryOrigin(RootRelativePath.parse('docs/test.json'), NonEmptyStr.parse('test')),
-            FrozenMapping.from_plain({'type': 'object'}),
+            freeze({'type': 'object'}),
         )
         database._model = replace(database.model(), repository_schema_inputs=(schema_input,))
 
@@ -353,12 +353,12 @@ class TestReads:
         schema_base = RepositorySchemaInput(
             SCHEMA_BASE,
             RepositoryOrigin(RootRelativePath.parse('docs/test-base.json'), NonEmptyStr.parse('test')),
-            FrozenMapping.from_plain({'type': 'object'}),
+            freeze({'type': 'object'}),
         )
         schema = RepositorySchemaInput(
             SCHEMA,
             RepositoryOrigin(RootRelativePath.parse('docs/test.json'), NonEmptyStr.parse('test')),
-            FrozenMapping.from_plain({'type': 'object'}),
+            freeze({'type': 'object'}),
         )
         database._model = replace(database.model(), repository_schema_inputs=(schema, schema_base))
 
@@ -378,7 +378,7 @@ class TestReads:
         schema = RepositorySchemaInput(
             SCHEMA,
             RepositoryOrigin(RootRelativePath.parse('docs/test.json'), NonEmptyStr.parse('test')),
-            FrozenMapping.from_plain({'type': 'object'}),
+            freeze({'type': 'object'}),
         )
         database._model = replace(database.model(), repository_schema_inputs=(schema,))
 
